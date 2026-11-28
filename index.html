@@ -1,0 +1,2296 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>شلّح</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Cairo:wght@600;700;800;900&display=swap" rel="stylesheet" />
+<style>
+  /* ===== خسرانة design tokens (Emerald Royal Gold) ===== */
+  :root{
+    color-scheme: dark;
+    --gold:#c9a227; --gold-2:#e8cf7a; --gold-3:#f5e3ac; --gold-dim:#8a7225;
+    --gold-hi:#f0d98c; --gold-deep:#a37f16;
+    --metal-grad:linear-gradient(180deg, var(--gold-hi), var(--gold));
+    --rail-bg:linear-gradient(155deg, #f9ecc0 0%, #e6c860 20%, #b8912c 42%, #8a6a1c 55%, #f0d98c 78%, #c9a227 100%);
+    --cream:#f7f1de; --red:#c1272d; --black:#23202b; --danger:#e4573d;
+    --felt-a:#1e8a5b; --felt-b:#146845; --felt-c:#0b4a30; --felt-d:#073a26;
+    --edge-a:#0d5a3c; --edge-b:#07402a; --edge-c:#042418;
+    --face-bg:linear-gradient(170deg, #ffffff, #fdfcf7 70%, #f4f1e6);
+    --face-ink:#23202b; --face-red:#c1272d; --face-line:#ddd6c2; --face-ring:#fffdf6;
+    --card-back-bg:radial-gradient(120% 90% at 50% 0%, #116149 0%, #0a4230 45%, #062a1f 100%);
+    --card-back-frame:#d9b64a; --card-back-frame-soft:rgba(217,182,74,.55); --card-back-logo:#ecd284;
+    --cw: clamp(44px, 12vw, 56px);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    margin:0; overflow:hidden; color:var(--cream);
+    font-family:"Cairo", system-ui, sans-serif;
+    background:
+      radial-gradient(60rem 30rem at 50% -6%, rgba(38,52,46,.55) 0%, transparent 55%),
+      radial-gradient(80rem 50rem at 50% 115%, rgba(10,16,13,.9) 0%, transparent 60%),
+      linear-gradient(180deg, #0a0c0e, #050607 60%, #030404);
+  }
+  button{font-family:inherit; cursor:pointer; min-height:44px;}
+  #app{height:100dvh; display:flex; flex-direction:column; max-width:720px; margin:0 auto; position:relative; padding:4px 6px 6px;}
+  /* ---------- buttons (خسرانة) ---------- */
+  .btn{
+    font-weight:800; border-radius:999px; border:1.5px solid var(--gold-dim); color:var(--gold-3);
+    background:linear-gradient(180deg, rgba(201,162,39,.16), rgba(201,162,39,.05));
+    padding:8px 18px; font-size:14px; transition:transform .08s ease, background .15s ease;
+  }
+  .btn:active{transform:scale(.97);}
+  .btn.primary{
+    background:linear-gradient(180deg, var(--gold-hi), var(--gold) 60%, var(--gold-deep));
+    color:#241a02; border-color:var(--gold-3); box-shadow:0 5px 18px rgba(201,162,39,.35), inset 0 1px 0 rgba(255,255,255,.5);
+    font-size:15.5px; padding:11px 26px;
+  }
+  /* ---------- top bar: slim — small menu button, centred gold title, two small pills ---------- */
+  #topbar{position:relative; display:flex; align-items:center; justify-content:space-between; gap:7px; padding:1px 0 3px; min-height:38px;}
+  .game-title{position:absolute; left:50%; transform:translateX(-50%); font-family:"Amiri",serif; font-weight:700; font-size:22px; color:var(--gold-2);
+    text-align:center; line-height:1.1; text-shadow:0 2px 10px rgba(0,0,0,.65); pointer-events:none;}
+  .hud-pills{display:flex; gap:5px; align-items:center;}
+  .menu-btn{
+    width:36px; height:36px; min-height:36px; border-radius:50%; border:1px solid rgba(255,255,255,.25); flex:0 0 auto;
+    background:rgba(16,21,26,.92); color:#e8ece9; font-size:16px; line-height:1;
+    display:flex; align-items:center; justify-content:center; box-shadow:0 4px 14px rgba(0,0,0,.5);
+  }
+  .pill{background:var(--metal-grad); border:1px solid var(--gold-3); border-radius:999px;
+    padding:2px 9px; font-size:11px; font-weight:800; color:#241a02; white-space:nowrap;
+    box-shadow:0 3px 8px rgba(0,0,0,.35);}
+  .pill b{color:#241a02; font-size:12px;}
+  .pill.mini{background:rgba(255,255,255,.05); border-color:rgba(255,255,255,.16); color:#aebbb2;
+    box-shadow:none; font-size:10.5px; font-weight:700; padding:1px 8px;}
+  .pill.mini b{color:var(--gold-2); font-size:11.5px;}
+  /* ---------- stage / table (خسرانة) ---------- */
+  .stage{position:relative; width:100%; flex:1; display:flex; flex-direction:column; min-height:0; gap:2px;}
+  /* table row: ONE gold-railed table filling the play area; the four seats are
+     overlaid on its edges (avatars stuck on the rail, Jawaker-style) */
+  .tablerow{position:relative; flex:1; min-height:0; margin:58px 16px 0; display:flex;}
+  .table3d{position:relative; flex:1; min-width:0; min-height:0; display:flex; padding:18px; border-radius:48px;
+    background:var(--rail-bg);
+    box-shadow: inset 0 2px 4px rgba(255,255,255,.85), inset 0 -5px 10px rgba(60,40,0,.55),
+      inset 3px 0 5px rgba(255,255,255,.4), inset -3px 0 5px rgba(60,40,0,.4), 0 24px 44px rgba(0,0,0,.72);}
+  .felt{
+    position:relative; border-radius:34px; overflow:hidden; flex:1; min-height:0;
+    background:radial-gradient(ellipse 95% 72% at 50% 36%, var(--felt-a) 0%, var(--felt-b) 46%, var(--felt-c) 78%, var(--felt-d) 100%);
+    box-shadow: inset 0 2px 0 rgba(255,255,255,.14), inset 0 0 0 2px rgba(0,0,0,.22), inset 0 0 90px rgba(0,0,0,.42);
+  }
+  .felt::before{
+    content:"شلّح"; position:absolute; inset:0; z-index:0;
+    display:flex; align-items:center; justify-content:center;
+    font-family:"Amiri", serif; font-weight:700; font-size:clamp(76px, 19vw, 128px);
+    color:rgba(201,162,39,.10); pointer-events:none; white-space:nowrap;
+  }
+  /* ---------- players (خسرانة seats) ---------- */
+  .player-zone{display:flex; flex-direction:column; align-items:center; gap:4px; position:relative; z-index:5;}
+  .seat-main{display:flex; align-items:center; gap:9px; justify-content:center;}
+  .avatar{
+    width:48px; height:48px; border-radius:50%; flex:0 0 auto;
+    display:flex; align-items:center; justify-content:center;
+    font-weight:900; font-size:19px; color:#241a02;
+    background:radial-gradient(circle at 35% 30%, var(--gold-3), var(--gold) 70%);
+    border:3px solid rgba(255,255,255,.85); box-shadow:0 6px 18px rgba(0,0,0,.6), inset 0 -4px 8px rgba(0,0,0,.25);
+    transition:box-shadow .2s;
+  }
+  .avatar.you-av{background:radial-gradient(circle at 35% 30%, #d9f7e6, #3fae72 70%); color:#06301c;}
+  .player-zone.active .avatar{box-shadow:0 0 0 3px #ffd94d, 0 0 26px rgba(255,217,77,.55), 0 6px 18px rgba(0,0,0,.6);}
+  .name-pill{
+    font-weight:800; font-size:13.5px; color:#eef2ee; white-space:nowrap;
+    background:rgba(10,13,15,.82); border:1.5px solid rgba(255,255,255,.4);
+    padding:2px 16px; border-radius:999px; box-shadow:0 3px 10px rgba(0,0,0,.5);
+    display:flex; align-items:center; gap:7px;
+  }
+  .name-pill .turn-dot{display:none; width:8px; height:8px; border-radius:50%; background:#ffd94d; box-shadow:0 0 9px #ffd94d;}
+  .player-zone.active .turn-dot{display:inline-block; animation:pulse 1s infinite;}
+  @keyframes pulse{50%{opacity:.35;}}
+  .score-line{font-size:12px; font-weight:700; color:#aebbb2; text-align:center;}
+  .score-line b{color:var(--gold-2); font-size:14.5px;}
+  /* seats stuck ON the table edges (approved mockup): each seat is a 0×0 anchor
+     point ON the rail; every piece is absolutely placed around it so nothing can
+     collide — avatar overlapping the rail, name pill + points just inside the
+     felt, a SOLID gold-framed collection square beside the avatar on the rail,
+     and a tiny strip of card backs hugging the felt edge */
+  .edge-seat{display:block; position:absolute; width:0; height:0; z-index:6; direction:ltr;}
+  .edge-seat .avatar{position:absolute; left:0; top:0; transform:translate(-50%,-50%);}
+  .edge-seat .shalla-none{display:none;}
+  .edge-seat .shallas{position:absolute; flex-wrap:wrap;}
+  /* top seat: anchor at top-centre of the table */
+  #seat-top{top:0; left:50%;}
+  #seat-top .collslot{left:34px; top:-34px;}
+  /* name pill ABOVE the avatar, outside the felt in the dark area — never written on the table */
+  #seat-top .name-pill{position:absolute; left:0; top:-54px; transform:translateX(-50%); font-size:12px; padding:1px 12px;}
+  /* points directly under the avatar, fully visible — nothing may cover them */
+  #seat-top .score-line{position:absolute; left:0; top:28px; transform:translateX(-50%); font-size:10.5px; white-space:nowrap;}
+  /* hand strip BESIDE the avatar on the top rail (like the side players' strips), NOT under the points */
+  #seat-top .fan-backs{position:absolute; right:33px; top:-12px;}
+  #seat-top .shallas{left:0; top:132px; transform:translateX(-50%); justify-content:center; width:150px;}
+  /* side seats: anchors at mid-height of the left/right rail */
+  #seat-left{left:0; top:50%;}
+  #seat-right{right:0; top:50%;}
+  #seat-left .avatar, #seat-right .avatar{width:42px; height:42px; font-size:15px; border-width:2.5px;}
+  /* collection card above the avatar on the rail, shifted a touch inward so
+     its outer edge + badge stay on screen; name pill above it */
+  #seat-left .collslot{left:5px; top:-88px; transform:translateX(-50%);}
+  #seat-right .collslot{left:-5px; top:-88px; transform:translateX(-50%);}
+  /* name pill ABOVE the avatar, at the very top of the cluster, outside the felt */
+  #seat-left .name-pill{position:absolute; left:2px; top:-116px; font-size:11px; padding:1px 8px;}
+  #seat-right .name-pill{position:absolute; right:2px; top:-116px; font-size:11px; padding:1px 8px;}
+  /* points directly under the avatar, hugging the rail — fully visible, never covered */
+  #seat-left .score-line{position:absolute; left:0; top:25px; transform:translateX(-35%); font-size:10px; white-space:nowrap; text-align:center;}
+  #seat-right .score-line{position:absolute; right:0; top:25px; transform:translateX(35%); font-size:10px; white-space:nowrap; text-align:center;}
+  #seat-left .shallas{left:27px; top:108px; justify-content:flex-start; width:88px;}
+  #seat-right .shallas{right:27px; top:108px; justify-content:flex-end; width:88px;}
+  #seat-left .rim-fan, #seat-right .rim-fan{position:absolute; left:0; top:42px; transform:translateX(-50%);}
+  /* human seat: name pill above the avatar (below the bottom rail, outside the felt),
+     then avatar, points, shallas — same cluster order as every other player */
+  #seat-me{position:relative; z-index:6; margin-top:2px; gap:2px;}
+  #seat-me .collslot{position:absolute; left:calc(50% - 88px); top:20px;}
+  .mini-back{
+    width:17px; height:24px; border-radius:3px; flex:0 0 auto;
+    background:var(--card-back-bg); border:1.3px solid var(--card-back-frame);
+    box-shadow:0 2px 5px rgba(0,0,0,.5);
+  }
+  .mini-back + .mini-back{margin-inline-start:-8px;}
+  /* side players' hand strip: a vertical stack of tiny backs at the felt edge */
+  .rim-fan{display:flex; flex-direction:column; align-items:center; justify-content:flex-start;}
+  .rim-fan .mini-back{width:18px; height:25px; border-radius:3px;}
+  .rim-fan .mini-back + .mini-back{margin-inline-start:0; margin-top:-16px;}
+  /* collection square: SOLID emerald, gold frame, on the rail beside the avatar (mockup) */
+  .slot{width:var(--cw); height:calc(var(--cw) * 1.42); border-radius:8px; position:relative; flex:0 0 auto; --cw:clamp(34px, 9.5vw, 44px);}
+  .slot .card{position:absolute; inset:0;}
+  .slot.empty{border:2px dashed rgba(232,207,122,.5); background:rgba(0,0,0,.22);
+    display:flex; align-items:center; justify-content:center; font-size:9px; color:rgba(255,255,255,.6); text-align:center; padding:2px;}
+  /* collection pile: a REAL miniature card face (rank + suit legible at a
+     glance) — ~1.6x the old 30px square, about ground-card size */
+  .collslot{--cw:48px; width:48px; height:calc(48px * 1.42); border-radius:8px; position:absolute;
+    border:2px solid var(--gold-2); background:var(--card-back-bg);
+    box-shadow:0 3px 8px rgba(0,0,0,.5), inset 0 0 0 2px rgba(0,0,0,.3);}
+  #seat-left .collslot, #seat-right .collslot{--cw:44px; width:44px; height:calc(44px * 1.42); position:absolute;}
+  .collslot.empty{border:2px dashed rgba(232,207,122,.4); background:rgba(0,0,0,.26); box-shadow:inset 0 1px 5px rgba(0,0,0,.4);}
+  .collslot .card{width:100%; height:100%; border-radius:6px;}
+  .collslot .cnt{bottom:-6px; inset-inline-start:-6px; min-width:21px; height:21px; font-size:12px;}
+  /* left seat: badge on the inward side so it can never clip at the screen edge */
+  #seat-left .collslot .cnt{inset-inline-start:auto; inset-inline-end:-6px;}
+  .slot.peekable{cursor:pointer;}
+  .slot.peekable:active{transform:scale(.96);}
+  .collslot.peekable:active{transform:scale(.96);}
+  #seat-top .collslot.peekable:active{transform:scale(.96);}
+  #seat-left .collslot.peekable:active, #seat-right .collslot.peekable:active{transform:translateX(-50%) scale(.96);}
+  .cnt{position:absolute; bottom:-6px; inset-inline-start:-6px; background:var(--metal-grad); color:#241a02;
+    font-size:11px; font-weight:900; border-radius:999px; min-width:20px; height:20px; z-index:4;
+    display:flex; align-items:center; justify-content:center; padding:0 5px; border:1.5px solid var(--gold-3);}
+  .shallas{display:flex; flex-wrap:wrap; gap:4px; justify-content:center; max-width:170px;}
+  .shalla-chip{background:var(--metal-grad); color:#241a02; font-weight:900;
+    font-size:10.5px; border-radius:999px; padding:2px 8px; border:1px solid var(--gold-3); white-space:nowrap;}
+  .shalla-none{font-size:10.5px; color:rgba(255,255,255,.5); font-weight:700;}
+  /* ---------- cards (خسرانة faces + Emerald Royal Gold back) ---------- */
+  .card{
+    width:var(--cw); height:calc(var(--cw) * 1.42); border-radius:calc(var(--cw) * .13);
+    background:var(--face-bg); color:var(--face-ink); position:relative; flex:0 0 auto;
+    box-shadow:0 6px 14px rgba(0,0,0,.45), inset 0 0 0 1px var(--face-line);
+    font-weight:900; user-select:none; cursor:default;
+  }
+  .card.red{color:var(--face-red);}
+  .card .corner{position:absolute; display:flex; flex-direction:column; align-items:center; line-height:.92; font-weight:900; z-index:2;}
+  .card .corner b{font-size:calc(var(--cw) * .27);}
+  .card .corner i{font-style:normal; font-size:calc(var(--cw) * .22);}
+  .card .corner.tl{top:4px; inset-inline-start:5px;}
+  .card .corner.br{bottom:4px; inset-inline-end:5px; transform:rotate(180deg);}
+  .card .big-suit{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:calc(var(--cw) * .58); line-height:1; text-shadow:0 2px 5px rgba(0,0,0,.1);}
+  .card .ace-pip{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:calc(var(--cw) * .74); line-height:1; text-shadow:0 2px 6px rgba(0,0,0,.12);}
+  .card .face-art{
+    position:absolute; inset:15% 17%; border-radius:5px; border:1.5px solid currentColor;
+    box-shadow: inset 0 0 0 2.5px var(--face-ring), inset 0 0 0 4px currentColor;
+    background:linear-gradient(170deg, rgba(0,0,0,.05), rgba(0,0,0,0) 55%);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+  }
+  .card .face-art .face-letter{font-size:calc(var(--cw) * .42); font-weight:900; line-height:1;}
+  .card .face-art .face-suit{font-size:calc(var(--cw) * .27); line-height:1.1;}
+  .card.back{
+    background:var(--card-back-bg); border:2px solid var(--card-back-frame); color:var(--card-back-logo);
+    box-shadow:0 4px 10px rgba(0,0,0,.5), inset 0 0 0 3px rgba(0,0,0,.3); display:flex; padding:3px;
+  }
+  .card.back .back-frame{
+    flex:1; border:1.5px solid var(--card-back-frame-soft); border-radius:5px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; padding:1px; text-align:center; overflow:hidden;
+  }
+  .card.back .back-suits{color:var(--card-back-frame); font-size:calc(var(--cw) * .17); letter-spacing:.14em; line-height:1; white-space:nowrap;}
+  .card.back .back-logo{font-family:"Amiri", serif; font-weight:700; color:var(--card-back-logo); font-size:calc(var(--cw) * .34); line-height:1.15; text-shadow:0 1px 3px rgba(0,0,0,.65);}
+  .card.back .back-div{width:55%; height:1.5px; background:linear-gradient(90deg, transparent, var(--card-back-frame), transparent);}
+  .card.back .back-en{color:var(--card-back-frame); font-size:calc(var(--cw) * .11); font-weight:700; letter-spacing:.28em;}
+  /* hands */
+  /* top player's hand: a VERY SMALL strip of tiny backs at the top felt edge */
+  .fan-backs{display:flex; justify-content:center; min-height:calc(clamp(17px,4.8vw,23px) * 1.42);}
+  .fan-backs .card{--cw:clamp(17px, 4.8vw, 23px); border-width:1.5px; padding:2px;}
+  .fan-backs .card + .card{margin-inline-start:calc(clamp(17px, 4.8vw, 23px) * -0.45);}
+  .fan-backs .back-suits, .fan-backs .back-en{display:none;}
+  .fan-backs .back-frame{border-width:1px; border-radius:3px;}
+  .my-hand{display:flex; justify-content:center; align-items:flex-end; padding:2px 4px 0; min-height:calc(clamp(56px,15.5vw,80px) * 1.42);}
+  .my-hand .card{--cw:clamp(56px, 15.5vw, 80px); transition:transform .12s ease;}
+  .my-hand .card + .card{margin-inline-start:calc(clamp(56px, 15.5vw, 80px) * -0.34);}
+  .my-hand .card.playable{cursor:pointer;}
+  .my-hand .card.playable:hover, .my-hand .card.playable:active{transform:translateY(-10px);}
+  /* ---------- ground squares: cross layout, one in front of each owner,
+     small cards, centre of the felt (watermark) stays clear ---------- */
+  .gblock{position:absolute; display:flex; flex-direction:column; align-items:center; gap:3px; z-index:2;}
+  /* comp1's ground HUGS him: right under his points, high in the felt by the top edge */
+  #gblock-top{top:36px; left:50%; transform:translateX(-50%);}
+  #gblock-me{bottom:2%; left:50%; transform:translateX(-50%);}
+  /* side grounds face each other across a WIDE empty centre, exactly like the
+     comp1-vs-human pair: each one FAR out in front of its own owner at his height,
+     slot hugging the edge, label attached beside the slot toward the centre */
+  #gblock-left{left:3%; top:50%; transform:translateY(-50%); flex-direction:row; direction:ltr;}
+  #gblock-right{right:3%; top:50%; transform:translateY(-50%); flex-direction:row-reverse; direction:ltr;}
+  .gname{
+    font-size:11px; font-weight:900; color:#241a02; white-space:nowrap;
+    background:var(--metal-grad); border:1px solid var(--gold-3);
+    padding:1px 10px; border-radius:999px; box-shadow:0 3px 8px rgba(0,0,0,.4);
+  }
+  .gslot{--cw:clamp(34px, 9.5vw, 46px);}
+  .gslot.empty{border:1.5px solid rgba(232,207,122,.30); background:rgba(0,0,0,.16);
+    box-shadow:inset 0 1px 5px rgba(0,0,0,.35);}
+  .stage.p3 .gslot, .stage.p4 .gslot{--cw:clamp(30px, 8.5vw, 40px);}
+  /* 3P/4P: slightly thinner rail so the felt keeps its height */
+  .stage.p3 .table3d, .stage.p4 .table3d{border-radius:44px; padding:16px;}
+  .stage.p3 .felt, .stage.p4 .felt{border-radius:32px;}
+  .stage.p3 .gname, .stage.p4 .gname{font-size:10px; padding:1px 7px;}
+  .stage.p3 .my-hand .card, .stage.p4 .my-hand .card{--cw:clamp(46px, 12.5vw, 62px);}
+  .stage.p3 .my-hand, .stage.p4 .my-hand{min-height:calc(clamp(46px, 12.5vw, 62px) * 1.42);}
+  .stage.p3 .my-hand .card + .card, .stage.p4 .my-hand .card + .card{margin-inline-start:calc(clamp(46px, 12.5vw, 62px) * -0.34);}
+  /* ONE slim status line directly above the table — never two lines, never inside the felt */
+  .msgbar{width:100%; padding:0 2px 3px; display:flex; align-items:center; gap:6px; min-height:20px;}
+  #msg{flex:1 1 auto; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-align:start;
+    font-size:12.5px; font-weight:800; color:#fff; text-shadow:0 1px 3px rgba(0,0,0,.65);}
+  #msg.pop{animation:pop .35s ease;}
+  @keyframes pop{0%{transform:scale(.92); opacity:.4;}100%{transform:scale(1); opacity:1;}}
+  #turnline{font-size:10.5px; color:var(--gold-2); font-weight:800; white-space:nowrap; text-shadow:0 1px 3px rgba(0,0,0,.6);}
+  .bar-txt{font-size:10.5px; font-weight:700; color:#aebbb2; white-space:nowrap;}
+  .bar-txt b{color:var(--gold-2); font-size:11px;}
+  /* ---------- overlays / sheets (خسرانة) ---------- */
+  .overlay{position:absolute; inset:0; background:rgba(2,4,5,.87); backdrop-filter:blur(3px); display:none;
+    align-items:flex-start; justify-content:center; padding:14px; z-index:60; overflow:auto;}
+  .overlay.show{display:flex;}
+  .sheet{
+    position:relative; width:100%; max-width:480px; margin:auto; text-align:center;
+    background:linear-gradient(180deg, var(--felt-c), var(--felt-d));
+    border:2px solid var(--gold); border-radius:22px; padding:22px 18px 18px;
+    box-shadow:0 24px 60px rgba(0,0,0,.7), inset 0 0 60px rgba(0,0,0,.35);
+  }
+  .sheet.dark{background:#0d1114; border-color:rgba(201,162,39,.45);}
+  .sheet h2{margin:4px 0 10px; font-family:"Amiri",serif; font-size:24px; color:var(--gold-2); line-height:1.3;}
+  .sheet p{font-size:13px; line-height:1.8; color:#e6efe7; text-align:start; margin:6px 0; font-weight:600;}
+  .sheet p.tc{text-align:center;}
+  .sheet .gold{color:var(--gold-2); font-weight:800;}
+  .start-logo-card{
+    width:88px; height:124px; margin:0 auto 6px; border-radius:10px; padding:5px;
+    background:var(--card-back-bg); border:2px solid var(--card-back-frame);
+    box-shadow:0 10px 26px rgba(0,0,0,.55), inset 0 0 0 3px rgba(0,0,0,.3); display:flex; --cw:88px;
+  }
+  .start-logo-card .back-frame{flex:1; border:1.5px solid var(--card-back-frame-soft); border-radius:6px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; text-align:center;}
+  .start-logo-card .back-suits{color:var(--card-back-frame); font-size:12px; letter-spacing:.18em; line-height:1;}
+  .start-logo-card .back-logo{font-family:"Amiri", serif; font-weight:700; color:var(--card-back-logo); font-size:28px; line-height:1.15; text-shadow:0 1px 3px rgba(0,0,0,.65);}
+  .start-logo-card .back-div{width:55%; height:1.5px; background:linear-gradient(90deg, transparent, var(--card-back-frame), transparent); margin:2px 0;}
+  .start-logo-card .back-en{color:var(--card-back-frame); font-size:8px; font-weight:700; letter-spacing:.3em;}
+  .start-title{font-family:"Amiri", serif; font-size:33px; color:var(--gold-2); margin:2px 0 0; line-height:1.2;}
+  .start-sub{font-size:13px; font-weight:700; color:#cfe0d2; margin:2px 0 4px; line-height:1.7;}
+  .start-sec{font-size:13px; font-weight:900; color:var(--gold-2); margin:14px 0 8px;}
+  .choice{
+    font-family:inherit; cursor:pointer; text-align:center; color:var(--cream);
+    background:rgba(255,255,255,.045); border:1.5px solid rgba(255,255,255,.16); border-radius:14px;
+    padding:10px 8px 9px; transition:border-color .15s, background .15s, box-shadow .15s, transform .08s;
+  }
+  .choice:active{transform:scale(.98);}
+  .choice.selected{border-color:var(--gold); background:linear-gradient(180deg, rgba(201,162,39,.24), rgba(201,162,39,.07)); box-shadow:0 0 0 1px var(--gold), 0 8px 20px rgba(0,0,0,.4);}
+  .choice-name{display:block; font-weight:900; font-size:15.5px; line-height:1.3;}
+  .choice-desc{display:block; font-size:11px; color:#aebbb2; font-weight:600; margin-top:3px; line-height:1.55;}
+  .choice.selected .choice-desc{color:#e6d9ae;}
+  .choice-row{display:grid; grid-template-columns:repeat(3,1fr); gap:9px;}
+  .mini-table{position:relative; width:46px; height:34px; border-radius:8px; display:block; margin:0 auto 6px;
+    background:radial-gradient(ellipse 95% 80% at 50% 40%, var(--felt-a), var(--felt-c));
+    box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.3), 0 3px 8px rgba(0,0,0,.4);}
+  .mini-table .dot{position:absolute; width:10px; height:10px; border-radius:50%; background:#e8cf7a; border:1.5px solid rgba(255,255,255,.5);}
+  .mini-table .dot.me{background:#3fae72;}
+  .mini-table .d-top{top:2px; left:50%; transform:translateX(-50%);}
+  .mini-table .d-bottom{bottom:2px; left:50%; transform:translateX(-50%);}
+  .mini-table .d-left{left:2px; top:50%; transform:translateY(-50%);}
+  .mini-table .d-right{right:2px; top:50%; transform:translateY(-50%);}
+  .start-go{width:100%; margin-top:18px; font-size:18px; padding:13px 26px;}
+  .sheet .btn{display:block; width:100%; margin-top:9px;}
+  .sheet .btn.primary{margin-top:14px;}
+  table.score{width:100%; border-collapse:collapse; margin:10px 0; font-size:12.5px;}
+  table.score th, table.score td{padding:6px 4px; border-bottom:1px solid rgba(217,182,74,.25); text-align:center; font-weight:700;}
+  table.score th{color:var(--gold-2); font-size:11.5px;}
+  table.score td:first-child, table.score th:first-child{text-align:start; font-weight:900;}
+  table.score td.num{font-weight:900; font-size:14.5px;}
+  #logbox{text-align:start; font-size:12px; line-height:1.9; color:#d9ecdf; max-height:140px; overflow:auto;
+    background:rgba(0,0,0,.3); border-radius:10px; padding:8px 10px; margin-top:10px; font-weight:600;}
+  /* peek popup */
+  #peekOverlay{z-index:70; align-items:center;}
+  .peek-cards{display:flex; flex-wrap:wrap; gap:7px; justify-content:center; margin:12px 0 6px; min-height:calc(clamp(42px,11vw,54px) * 1.42);}
+  .peek-cards .card{--cw:clamp(42px, 11vw, 54px);}
+  .peek-meta{font-size:13.5px; font-weight:800; color:#e6efe7; line-height:1.9; text-align:center;}
+  .peek-meta b{color:var(--gold-2);}
+  .peek-note{font-size:11.5px; color:#aebbb2; font-weight:600; text-align:center; margin-top:2px;}
+  .flash{position:absolute; top:38%; left:50%; transform:translate(-50%,-50%); z-index:55; pointer-events:none;
+    background:var(--metal-grad); color:#241a02; font-weight:900; font-size:22px;
+    padding:10px 26px; border-radius:999px; border:2px solid var(--gold-3); box-shadow:0 8px 30px rgba(0,0,0,.55); display:none;}
+  .flash.show{display:block; animation:flasha 1.6s ease forwards;}
+  @keyframes flasha{0%{transform:translate(-50%,-50%) scale(.6); opacity:0;}15%{opacity:1; transform:translate(-50%,-50%) scale(1.08);}
+    30%{transform:translate(-50%,-50%) scale(1);}80%{opacity:1;}100%{opacity:0; transform:translate(-50%,-60%) scale(1);}}
+  /* ---------- themes picker (المظهر — زي خسرانة) ---------- */
+  .theme-sec{border:1.5px solid rgba(201,162,39,.35); border-radius:16px; padding:12px 10px; margin-bottom:14px; background:rgba(0,0,0,.22); text-align:start;}
+  .theme-lbl{font-size:12.5px; font-weight:800; color:#e6efe7; margin:9px 2px 6px;}
+  .theme-lbl b{color:var(--gold-2);}
+  .theme-grid{display:grid; grid-template-columns:repeat(5,1fr); gap:7px;}
+  .theme-grid.disabled{opacity:.45; pointer-events:none;}
+  .theme-sw{font-family:inherit; background:rgba(255,255,255,.04); border:1.5px solid rgba(255,255,255,.14); border-radius:10px;
+    padding:5px 2px 4px; min-height:0; display:flex; flex-direction:column; align-items:center; gap:3px; cursor:pointer;}
+  .theme-sw.selected{border-color:var(--gold); box-shadow:0 0 0 1px var(--gold); background:rgba(201,162,39,.13);}
+  .theme-sw .sw-box{width:36px; height:25px; border-radius:6px; display:block;}
+  .theme-sw .sw-card{width:25px; height:35px; border-radius:4px; display:flex; align-items:center; justify-content:center;
+    font-family:"Amiri",serif; font-weight:700; font-size:10.5px; box-shadow:inset 0 0 0 2px rgba(0,0,0,.25);}
+  .theme-sw .sw-name{font-size:8.5px; font-weight:700; color:#cfe0d2; line-height:1.3; text-align:center;}
+  .theme-note{font-size:11px; color:var(--gold-2); font-weight:700; margin-top:9px; line-height:1.6;}
+  .cycler-row{display:flex; align-items:center; gap:8px; justify-content:center; margin-top:7px;}
+  .cycler-lbl{font-size:12.5px; font-weight:800; color:#cfe0d2; min-width:54px; text-align:start;}
+  .cyc-btn{width:34px; height:34px; min-height:34px; border-radius:50%; border:1.5px solid var(--gold-dim);
+    background:rgba(201,162,39,.12); color:var(--gold-3); font-size:18px; font-weight:900; line-height:1;
+    display:flex; align-items:center; justify-content:center; padding:0;}
+  .cycler-name{font-size:13.5px; font-weight:900; color:var(--gold-2); min-width:104px; text-align:center;}
+  /* ---------- القائمة الرئيسية + الأونلاين (زي خسرانة) ---------- */
+  .home-actions{display:flex; flex-direction:column; gap:12px; margin-top:18px;}
+  .mode-btn{
+    font-family:inherit; cursor:pointer; width:100%; text-align:center;
+    border-radius:16px; padding:16px 14px 13px; color:var(--cream);
+    background:linear-gradient(180deg, rgba(201,162,39,.24), rgba(201,162,39,.07));
+    border:1.5px solid var(--gold);
+    box-shadow:0 8px 22px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.18);
+    transition:transform .08s ease, background .15s ease;
+  }
+  .mode-btn:active{transform:scale(.98);}
+  .mode-btn .mode-name{display:block; font-weight:900; font-size:20px; line-height:1.3; color:var(--gold-3);}
+  .mode-btn .mode-desc{display:block; font-size:12px; font-weight:600; color:#cfe0d2; margin-top:3px; line-height:1.6;}
+  .mode-btn.online{
+    background:linear-gradient(180deg, rgba(63,174,114,.26), rgba(63,174,114,.07));
+    border:1.5px solid #5ec98d;
+    box-shadow:0 8px 22px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.14);
+  }
+  .mode-btn.online .mode-name{color:#d9f7e6;}
+  .choice-grid{display:grid; grid-template-columns:1fr 1fr; gap:9px;}
+  .setup-head{display:flex; align-items:center; gap:10px; margin-top:2px;}
+  .setup-head .start-sec{margin:0; flex:1; text-align:center; font-size:15px;}
+  .back-btn{
+    font-family:inherit; cursor:pointer; flex:0 0 auto;
+    width:40px; height:40px; min-height:40px; border-radius:50%;
+    border:1px solid rgba(255,255,255,.3); background:rgba(0,0,0,.4);
+    color:#e8ece9; font-size:19px; line-height:1;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .back-btn:active{transform:scale(.95);}
+  .online-input{
+    width:100%; font-family:inherit; font-weight:800; font-size:16px; color:var(--cream);
+    background:rgba(0,0,0,.35); border:1.5px solid rgba(255,255,255,.25); border-radius:12px;
+    padding:11px 14px; text-align:center; outline:none;
+  }
+  .online-input:focus{border-color:var(--gold);}
+  .online-input::placeholder{color:#7e8f83; font-weight:600;}
+  .code-input{letter-spacing:.35em; text-transform:uppercase; font-size:21px;}
+  .join-row{display:flex; gap:9px; align-items:stretch;}
+  .join-row .online-input{flex:1; min-width:0;}
+  .join-row .btn{flex:0 0 auto; width:auto !important; margin-top:0 !important;}
+  .online-err{display:none; color:#ffb4a3; font-weight:800; font-size:13.5px; margin:10px 0 0; line-height:1.7; text-align:center;}
+  .online-err.show{display:block;}
+  .online-status{color:#9fb0a4; font-weight:700; font-size:12.5px; margin:8px 0 0; line-height:1.6; text-align:center;}
+  .lobby-code{
+    font-size:54px; font-weight:900; letter-spacing:.28em; margin-inline-start:.28em;
+    color:var(--gold-2); line-height:1.25; text-shadow:0 4px 18px rgba(0,0,0,.5); text-align:center;
+  }
+  .seat-list{display:flex; flex-direction:column; gap:8px; margin:16px 0 4px;}
+  .lobby-seat{
+    display:flex; align-items:center; gap:8px; text-align:start;
+    background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.14); border-radius:12px;
+    padding:9px 14px; font-weight:800; font-size:15px;
+  }
+  .lobby-seat.empty{color:#9fb0a4; border-style:dashed; font-weight:700;}
+  .lobby-seat .host-badge{
+    margin-inline-start:auto; font-size:11px; font-weight:900; color:#241a02; line-height:1.5;
+    background:linear-gradient(180deg,#ffe9a8,#f5c542); padding:1px 9px; border-radius:999px;
+  }
+  .lobby-seat .me-badge{
+    font-size:11px; font-weight:900; color:#06301c; line-height:1.5;
+    background:#8be0b0; padding:1px 9px; border-radius:999px;
+  }
+  .bot-badge{
+    font-size:11px; font-weight:900; color:#d9f7e6; line-height:1.5;
+    background:rgba(20,70,45,.9); border:1px solid #5ec98d; border-radius:999px; padding:1px 10px;
+  }
+  .lobby-seat .join-btn{margin-inline-start:auto; flex:0 0 auto; padding:5px 18px; font-size:13.5px; min-height:2.4rem; width:auto !important;}
+  /* ---------- ⏱ عدّاد الدور — لاصق على أفاتار اللاعب صاحب الدور ---------- */
+  .av-wrap{position:relative; display:flex; flex:0 0 auto;}
+  .turn-badge{
+    display:none; position:absolute; z-index:7;
+    bottom:-7px; inset-inline-start:-9px;
+    align-items:center; justify-content:center; gap:2px;
+    height:25px; min-width:25px; padding:0 6px; border-radius:999px;
+    background:rgba(8,10,11,.92); border:1.5px solid rgba(255,255,255,.75);
+    color:#fff; font-size:11.5px; font-weight:900; line-height:1;
+    box-shadow:0 3px 9px rgba(0,0,0,.55); pointer-events:none;
+    font-variant-numeric:tabular-nums;
+  }
+  .turn-badge .tb-ico{font-size:10.5px;}
+  .stage.tt-on .player-zone.active .turn-badge{display:flex;}
+  .turn-badge.mine{
+    background:linear-gradient(180deg, #f0d98c, #c9a227 65%, #a37f16);
+    color:#241a02; border-color:#fff3cf; animation:pulse 1s infinite;
+  }
+  .turn-badge.low{
+    background:linear-gradient(180deg, #e5483c, #b01e14);
+    color:#fff; border-color:#ffd9d4;
+  }
+  .edge-seat .turn-badge{bottom:auto; inset-inline-start:auto;}
+  #seat-top .turn-badge{left:4px; top:13px;}
+  #seat-left .turn-badge{left:0; top:11px;}
+  #seat-right .turn-badge{left:-30px; top:11px;}
+  /* ---------- مشهد خلط الورق (قبل كل دورة — محلي وأونلاين) ---------- */
+  #shuffleScene{
+    position:absolute; inset:0; z-index:4; display:none;
+    align-items:center; justify-content:center; flex-direction:column; gap:12px;
+    border-radius:48px; overflow:hidden; pointer-events:none;
+    background:radial-gradient(ellipse 95% 72% at 50% 36%, rgba(0,0,0,.10), rgba(0,0,0,.34));
+  }
+  #shuffleScene.show{display:flex; pointer-events:auto; cursor:pointer;}
+  .sh-deck{position:relative; width:70px; height:100px;}
+  .sh-card{position:absolute; inset:0; opacity:0;}
+  .sh-card .card{--cw:70px;}
+  .sh-card.riffle{animation:shRiffle .5s ease forwards;}
+  @keyframes shRiffle{
+    0%{opacity:0; transform:translate(var(--sx),12px) rotate(var(--sr));}
+    30%{opacity:1;}
+    100%{opacity:1; transform:translate(0,0) rotate(0deg);}
+  }
+  .sh-card.deal{animation:shDeal .55s ease-in forwards;}
+  @keyframes shDeal{
+    0%{opacity:1; transform:translate(0,0) scale(1);}
+    100%{opacity:0; transform:translate(var(--dx),var(--dy)) scale(.5);}
+  }
+  .sh-cap{font-size:14px; font-weight:900; color:var(--gold-2); text-shadow:0 2px 8px rgba(0,0,0,.75);}
+  .sh-hint{font-size:10.5px; color:rgba(255,255,255,.65); font-weight:700; text-shadow:0 1px 4px rgba(0,0,0,.7);}
+  @media (max-height:700px){
+    .avatar{width:42px; height:42px; font-size:15px;}
+    #seat-left .avatar, #seat-right .avatar{width:36px; height:36px; font-size:13px;}
+    .my-hand .card{--cw:clamp(48px, 14vw, 64px);}
+    .my-hand{min-height:calc(clamp(48px, 14vw, 64px) * 1.42);}
+    .my-hand .card + .card{margin-inline-start:calc(clamp(48px, 14vw, 64px) * -0.34);}
+    .gslot{--cw:clamp(30px, 8.5vw, 40px);}
+    .felt{border-radius:30px;}
+    .table3d{border-radius:40px; padding:14px;}
+    #gblock-top{top:30px;}
+    #msg{font-size:11.5px;}
+  }
+  @media (prefers-reduced-motion: reduce){ *{animation:none !important; transition:none !important;} }
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- top bar: ☰ on the right (first in RTL), then HUD pills -->
+  <div id="topbar">
+    <button class="menu-btn" id="menuBtn" aria-label="القائمة">☰</button>
+    <div class="game-title">شلّح</div>
+    <div class="hud-pills">
+      <span class="pill">الدِك: <b id="deckCount">52</b></span>
+      <span class="pill">الهدف: <b id="targetLbl">101</b></span>
+    </div>
+  </div>
+
+  <div class="stage p2" id="stage">
+    <!-- ONE slim status line above the table -->
+    <div class="msgbar">
+      <div id="msg">أهلاً بيك في شلّح</div>
+      <span id="turnline"></span>
+      <span class="bar-txt">الدورة <b id="cycleLbl">١</b></span>
+      <span class="bar-txt" id="lastCapPill" style="display:none">آخر أكلة: <b id="lastCapName">—</b></span>
+    </div>
+
+    <!-- one gold-railed table; the four seats overlay its edges -->
+    <div class="tablerow">
+      <div class="table3d">
+        <div class="felt">
+          <!-- ملحوظة: مفيش أي لافتات «أرض …» جنب أراضي الخصوم — الملكية باينة من
+               المكان بس. اللافتة الوحيدة في اللعبة كلها هي «أرضك» تحت أرض اللاعب
+               نفسه (في الأونلاين: كل مشاهد بيشوفها تحت أرضه هو بس). -->
+          <div class="gblock" id="gblock-top">
+            <div class="slot gslot empty" id="ground-top"></div>
+          </div>
+          <div class="gblock" id="gblock-left" style="display:none">
+            <div class="slot gslot empty" id="ground-left"></div>
+          </div>
+          <div class="gblock" id="gblock-right" style="display:none">
+            <div class="slot gslot empty" id="ground-right"></div>
+          </div>
+          <div class="gblock" id="gblock-me">
+            <div class="slot gslot empty" id="ground-me"></div>
+            <div class="gname">أرضك</div>
+          </div>
+        </div>
+      </div>
+      <!-- مشهد خلط الورق: طبقة تجميلية فوق الترابيزة بس، قبل كل دورة -->
+      <div id="shuffleScene" aria-hidden="true">
+        <div class="sh-deck" id="shDeck"></div>
+        <div class="sh-cap">بنخلّط الورق…</div>
+        <div class="sh-hint">دوس في أي حتة عشان تعدّي الخلط</div>
+      </div>
+      <!-- top seat: anchor on the top rail — name pill ABOVE the avatar (outside
+           the felt), collection square beside the avatar on one side, tiny hand
+           strip beside it on the other side, points under the avatar -->
+      <div class="player-zone edge-seat" id="seat-top">
+        <div class="avatar" id="avatar-top">ك</div>
+        <div class="slot collslot empty peekable" id="coll-top" role="button" aria-label="المجموعة — عرض آخر أكلة للكمبيوتر"></div>
+        <div class="name-pill"><span id="name-top">الكمبيوتر</span><span class="turn-dot"></span></div>
+        <div class="score-line">النقاط: <b id="score-top">0</b></div>
+        <div class="fan-backs" id="hand-top"></div>
+        <div class="shallas" id="shallas-top"><span class="shalla-none">لا شلّة بعد</span></div>
+        <span class="turn-badge" id="badge-top"><span class="tb-ico" aria-hidden="true">⏱</span><span class="tb-num"></span></span>
+      </div>
+      <!-- left seat: anchor on the left rail at mid-height -->
+      <div class="player-zone edge-seat" id="seat-left" style="display:none">
+        <div class="avatar" id="avatar-left">ك</div>
+        <div class="slot collslot empty peekable" id="coll-left" role="button" aria-label="المجموعة — عرض آخر أكلة"></div>
+        <div class="name-pill"><span id="name-left">كمبيوتر ٢</span><span class="turn-dot"></span></div>
+        <div class="score-line">النقاط: <b id="score-left">0</b></div>
+        <div class="rim-fan" id="hand-left"></div>
+        <div class="shallas" id="shallas-left"><span class="shalla-none">لا شلّة بعد</span></div>
+        <span class="turn-badge" id="badge-left"><span class="tb-ico" aria-hidden="true">⏱</span><span class="tb-num"></span></span>
+      </div>
+      <!-- right seat: anchor on the right rail at mid-height -->
+      <div class="player-zone edge-seat" id="seat-right" style="display:none">
+        <div class="avatar" id="avatar-right">ك</div>
+        <div class="slot collslot empty peekable" id="coll-right" role="button" aria-label="المجموعة — عرض آخر أكلة"></div>
+        <div class="name-pill"><span id="name-right">كمبيوتر ٣</span><span class="turn-dot"></span></div>
+        <div class="score-line">النقاط: <b id="score-right">0</b></div>
+        <div class="rim-fan" id="hand-right"></div>
+        <div class="shallas" id="shallas-right"><span class="shalla-none">لا شلّة بعد</span></div>
+        <span class="turn-badge" id="badge-right"><span class="tb-ico" aria-hidden="true">⏱</span><span class="tb-num"></span></span>
+      </div>
+    </div>
+
+    <!-- human (player 0): name pill above the avatar (outside the felt, under the
+         bottom rail), collection square beside the avatar, then points and hand -->
+    <div class="player-zone" id="seat-me">
+      <div class="name-pill"><span id="name-me">إنت</span><span class="turn-dot"></span></div>
+      <div class="av-wrap"><div class="avatar you-av" id="avatar-me">إ</div><span class="turn-badge" id="badge-me"><span class="tb-ico" aria-hidden="true">⏱</span><span class="tb-num"></span></span></div>
+      <div class="slot collslot empty peekable" id="coll-me" role="button" aria-label="المجموعة — عرض آخر أكلة ليك"></div>
+      <div class="score-line">النقاط: <b id="score-me">0</b></div>
+      <div class="shallas" id="shallas-me"><span class="shalla-none">لا شلّة بعد</span></div>
+    </div>
+    <div class="my-hand" id="hand-me"></div>
+  </div>
+
+  <div class="flash" id="flash"></div>
+
+  <!-- start screen (خسرانة start-sheet) -->
+  <div class="overlay show" id="startScreen">
+    <div class="sheet">
+      <div class="start-logo-card">
+        <div class="back-frame">
+          <span class="back-suits">♠ ♥ ♦ ♣</span>
+          <span class="back-logo">شلّح</span>
+          <span class="back-div"></span>
+          <span class="back-en">SHALLAH</span>
+        </div>
+      </div>
+      <div class="start-title">شلّح</div>
+      <p class="start-sub">طابِق الرتبة، اِسرق في لعب الاتنين، وكوّن <span class="gold">شلّة</span> من ٤ كروت نفس الرتبة.<br>قدام كل لاعب مربع أرضه، وجنب اسمه مربع مجموعته.</p>
+      <!-- الشاشة الرئيسية: أول حاجة يشوفها اللاعب — طريقة اللعب + المظهر -->
+      <div id="startHome">
+        <div class="home-actions">
+          <button class="mode-btn" id="playCpuBtn" type="button">
+            <span class="mode-name">🎮 العب مع الكمبيوتر</span>
+            <span class="mode-desc">لاعبان أو ٣ أو ٤ — واختار مستوى صعوبة الكمبيوتر</span>
+          </button>
+          <button class="mode-btn online" id="onlineBtn" type="button">
+            <span class="mode-name">🌐 العب أونلاين</span>
+            <span class="mode-desc">غرف خاصة بكود أو غرف عامة — العب مع صحابك من أي مكان</span>
+          </button>
+        </div>
+        <div class="start-sec">المظهر</div>
+        <div class="cycler-row">
+          <span class="cycler-lbl">الترابيزة</span>
+          <button class="cyc-btn" id="tblPrev" aria-label="ستايل الترابيزة السابق">‹</button>
+          <span class="cycler-name" id="tblName"></span>
+          <button class="cyc-btn" id="tblNext" aria-label="ستايل الترابيزة التالي">›</button>
+        </div>
+        <div class="cycler-row">
+          <span class="cycler-lbl">الورق</span>
+          <button class="cyc-btn" id="crdPrev" aria-label="ستايل الورق السابق">‹</button>
+          <span class="cycler-name" id="crdName"></span>
+          <button class="cyc-btn" id="crdNext" aria-label="ستايل الورق التالي">›</button>
+        </div>
+      </div>
+
+      <!-- إعداد اللعب مع الكمبيوتر: عدد اللاعبين + الهدف + مستوى الصعوبة -->
+      <div id="startSetup" hidden>
+        <div class="setup-head">
+          <button class="back-btn" id="backHomeBtn" type="button" aria-label="رجوع للقائمة الرئيسية">→</button>
+          <div class="start-sec">العب مع الكمبيوتر — ظبّط جيمك</div>
+        </div>
+        <div class="start-sec">عدد اللاعبين</div>
+        <div class="choice-row" id="countSeg">
+          <button class="choice selected" data-n="2">
+            <span class="mini-table"><span class="dot d-top"></span><span class="dot me d-bottom"></span></span>
+            <span class="choice-name">لاعبان</span>
+            <span class="choice-desc">إنت + كمبيوتر · ٦ كروت · فيه سرقة</span>
+          </button>
+          <button class="choice" data-n="3">
+            <span class="mini-table"><span class="dot d-top"></span><span class="dot d-left"></span><span class="dot me d-bottom"></span></span>
+            <span class="choice-name">٣ لاعبين</span>
+            <span class="choice-desc">٥ كروت في الأول · من غير سرقة</span>
+          </button>
+          <button class="choice" data-n="4">
+            <span class="mini-table"><span class="dot d-top"></span><span class="dot d-left"></span><span class="dot d-right"></span><span class="dot me d-bottom"></span></span>
+            <span class="choice-name">٤ لاعبين</span>
+            <span class="choice-desc">٤ كروت في الأول · من غير سرقة</span>
+          </button>
+        </div>
+        <div class="start-sec">هدف الفوز</div>
+        <div class="choice-row" id="targetSeg">
+          <button class="choice selected" data-t="101"><span class="choice-name">101</span></button>
+          <button class="choice" data-t="151"><span class="choice-name">151</span></button>
+          <button class="choice" data-t="201"><span class="choice-name">201</span></button>
+        </div>
+        <div class="start-sec">مستوى الكمبيوتر</div>
+        <div class="choice-grid" id="diffSeg">
+          <button class="choice" data-d="easy">
+            <span class="choice-name">سهل</span>
+            <span class="choice-desc">لعب عادي بسيط — بياكل الأكلة الباينة ويرمي الباقي من غير تخطيط ولا حماية</span>
+          </button>
+          <button class="choice selected" data-d="medium">
+            <span class="choice-name">متوسط</span>
+            <span class="choice-desc">بياخد أحسن أكلة فورية، وبيتجنب يرمي كارت يسلّم اللي بعده أكلة جاهزة</span>
+          </button>
+          <button class="choice" data-d="hard">
+            <span class="choice-name">صعب</span>
+            <span class="choice-desc">بيجري ورا الشلّة، بيقدّر سرقة مجموعة الخصم، ومبيرميش رتبة الخصم بيجمّعها</span>
+          </button>
+          <button class="choice" data-d="pro">
+            <span class="choice-name">محترف</span>
+            <span class="choice-desc">بيعدّ الورق اللي اتلعب، بيقرأ تجميعات الخصوم من أكلاتهم، وبيحسب آخر الدورة وسباق آخر واحد أكل</span>
+          </button>
+        </div>
+        <button class="btn primary start-go" id="playBtn">العب</button>
+        <button class="btn" id="rulesBtnStart">القوانين</button>
+      </div>
+
+      <!-- الأونلاين: الاسم + إنشاء غرفة / دخول بكود / الغرف العامة -->
+      <div id="onlineSetup" hidden>
+        <div class="setup-head">
+          <button class="back-btn" id="onlineBackBtn" type="button" aria-label="رجوع للقائمة الرئيسية">→</button>
+          <div class="start-sec">العب أونلاين — غرف بكود</div>
+        </div>
+        <p class="start-sub">اعمل غرفة وابعث الكود لصحابك، أو ادخل غرفة بكود وصلك، أو ادخل أي غرفة عامة.</p>
+        <div class="start-sec">اسمك</div>
+        <input class="online-input" id="onlineName" type="text" maxlength="16" placeholder="اكتب اسمك" autocomplete="off" />
+        <button class="mode-btn online" id="openRoomsBtn" type="button" style="margin-top:14px">
+          <span class="mode-name">🚪 الغرف العامة</span>
+          <span class="mode-desc">شوف الغرف العامة اللي مستنية لاعبين وادخل أي واحدة على طول — من غير كود</span>
+        </button>
+        <div class="start-sec">اعمل غرفة جديدة</div>
+        <div class="choice-row" id="onlineCountSeg">
+          <button class="choice selected" data-n="2"><span class="choice-name">لاعبان</span><span class="choice-desc">زوجي · فيه سرقة</span></button>
+          <button class="choice" data-n="3"><span class="choice-name">٣ لاعبين</span><span class="choice-desc">ترابيزة تلاتة</span></button>
+          <button class="choice" data-n="4"><span class="choice-name">٤ لاعبين</span><span class="choice-desc">ترابيزة كاملة</span></button>
+        </div>
+        <div class="start-sec">هدف الفوز</div>
+        <div class="choice-row" id="onlineTargetSeg">
+          <button class="choice selected" data-t="101"><span class="choice-name">101</span></button>
+          <button class="choice" data-t="151"><span class="choice-name">151</span></button>
+          <button class="choice" data-t="201"><span class="choice-name">201</span></button>
+        </div>
+        <div class="start-sec">ظهور الغرفة</div>
+        <div class="choice-grid" id="listedSeg">
+          <button class="choice selected" data-v="1">
+            <span class="choice-name">غرفة عامة</span>
+            <span class="choice-desc">بتظهر في قائمة «الغرف العامة» — أي حد يقدر يدخلها</span>
+          </button>
+          <button class="choice" data-v="0">
+            <span class="choice-name">خاصة بالكود بس</span>
+            <span class="choice-desc">ما بتظهرش في القائمة — الدخول بالكود بس</span>
+          </button>
+        </div>
+        <div class="start-sec">ثيم الغرفة</div>
+        <p class="start-sub">الثيم اللي تختاره هنا هو اللي هيتطبق على كل اللي يدخلوا الغرفة.</p>
+        <div class="cycler-row">
+          <span class="cycler-lbl">الترابيزة</span>
+          <button class="cyc-btn" id="roomTblPrev" type="button" aria-label="ستايل طاولة الغرفة السابق">‹</button>
+          <span class="cycler-name" id="roomTblName"></span>
+          <button class="cyc-btn" id="roomTblNext" type="button" aria-label="ستايل طاولة الغرفة التالي">›</button>
+        </div>
+        <div class="cycler-row">
+          <span class="cycler-lbl">الورق</span>
+          <button class="cyc-btn" id="roomCrdPrev" type="button" aria-label="ستايل ورق الغرفة السابق">‹</button>
+          <span class="cycler-name" id="roomCrdName"></span>
+          <button class="cyc-btn" id="roomCrdNext" type="button" aria-label="ستايل ورق الغرفة التالي">›</button>
+        </div>
+        <div class="start-sec">وقت الدور</div>
+        <div class="choice-row" id="turnTimeSeg">
+          <button class="choice" data-s="10"><span class="choice-name">10 ثوانٍ</span></button>
+          <button class="choice selected" data-s="20"><span class="choice-name">20 ثانية</span></button>
+          <button class="choice" data-s="30"><span class="choice-name">30 ثانية</span></button>
+          <button class="choice" data-s="60"><span class="choice-name">دقيقة</span></button>
+        </div>
+        <p class="start-sub">لو اللاعب ما لعبش قبل ما الوقت يخلص، الكمبيوتر هيلعب مكانه تلقائياً.</p>
+        <button class="btn primary start-go" id="createRoomBtn" type="button">اعمل غرفة</button>
+        <div class="start-sec">ادخل غرفة بكود</div>
+        <div class="join-row">
+          <input class="online-input code-input" id="joinCode" type="text" maxlength="4" placeholder="الكود" autocomplete="off" autocapitalize="characters" />
+          <button class="btn primary" id="joinRoomBtn" type="button">دخول</button>
+        </div>
+        <p class="online-status" id="onlineStatus"></p>
+        <p class="online-err" id="onlineErr"></p>
+      </div>
+
+      <!-- الغرف العامة: قائمة بتتحدث لوحدها -->
+      <div id="roomsView" hidden>
+        <div class="setup-head">
+          <button class="back-btn" id="roomsBackBtn" type="button" aria-label="رجوع لشاشة الأونلاين">→</button>
+          <div class="start-sec">الغرف العامة</div>
+          <button class="back-btn" id="roomsRefreshBtn" type="button" aria-label="تحديث قائمة الغرف">↻</button>
+        </div>
+        <p class="start-sub">دوس «ادخل» على أي غرفة وهتلاقي نفسك في اللوبي على طول. القائمة بتتحدث لوحدها كل شوية.</p>
+        <div class="seat-list" id="roomsList"></div>
+        <p class="online-status" id="roomsStatus">بنحمّل الغرف…</p>
+        <p class="online-err" id="roomsErr"></p>
+      </div>
+
+      <!-- اللوبي: الكود + الكراسي + بداية صاحب الغرفة -->
+      <div id="lobbyView" hidden>
+        <div class="start-sec">غرفتك جاهزة — ابعث الكود لصحابك</div>
+        <div class="lobby-code" id="lobbyCode">----</div>
+        <button class="btn" id="copyCodeBtn" type="button">📋 نسخ الكود</button>
+        <p class="online-status" id="copyNote"></p>
+        <p class="online-status" id="lobbyListed"></p>
+        <p class="online-status" id="lobbyTurnTime"></p>
+        <div class="seat-list" id="lobbySeats"></div>
+        <div id="botControls" style="display:none">
+          <div class="start-sec">مستوى الكمبيوتر — للكراسي اللي هتتكمل واللعب التلقائي عند انتهاء الوقت</div>
+          <div class="choice-grid" id="botDiffSeg">
+            <button class="choice" data-level="easy"><span class="choice-name">سهل</span></button>
+            <button class="choice selected" data-level="medium"><span class="choice-name">متوسط</span></button>
+            <button class="choice" data-level="hard"><span class="choice-name">صعب</span></button>
+            <button class="choice" data-level="pro"><span class="choice-name">محترف</span></button>
+          </div>
+          <button class="btn primary start-go" id="lobbyBotsBtn" type="button" style="display:none">🤖 ابدأ وكمّل الباقي كمبيوتر</button>
+        </div>
+        <button class="btn primary start-go" id="lobbyStartBtn" type="button" style="display:none">ابدأ اللعب</button>
+        <button class="btn start-go" id="lobbyLeaveBtn" type="button" style="margin-top:10px">خروج من الغرفة</button>
+        <p class="online-err" id="lobbyErr"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- menu / rules -->
+  <div class="overlay" id="menuScreen">
+    <div class="sheet dark">
+      <div class="theme-sec">
+        <div class="start-sec" style="margin-top:0;">المظهر</div>
+        <div class="theme-lbl">ستايل الترابيزة: <b id="tableThemeName"></b></div>
+        <div class="theme-grid" id="tableThemeGrid"></div>
+        <div class="theme-lbl">ستايل الورق: <b id="cardThemeName"></b></div>
+        <div class="theme-grid" id="cardThemeGrid"></div>
+        <div class="theme-note" id="roomThemeNote" style="display:none">ثيم الغرفة مطبّق دلوقتي — اختياراتك المحفوظة زي ما هي، وهترجع لما تطلع من الغرفة.</div>
+      </div>
+      <h2>القوانين</h2>
+      <p>• المطابقة <span class="gold">بالرتبة بس</span> (7 يطابق 7، Q تطابق Q) — النوع ♠♥♦♣ ملوش دعوة بالمطابقة، بيفرق بس في تكوين الشلّة.</p>
+      <p>• قدام كل لاعب <span class="gold">مربع أرضه</span>: في دورك بتلعب كارت واحد، ومفيش سحب. لو رتبته طابقت <span class="gold">أعلى كارت</span> في أي مربع أرض، تاخد الكارت اللي على الوش بس — اللي تحته مقفول لحد ما اللي فوقه يتاخد.</p>
+      <p>• لو مفيش مطابقة، كارتك بيتحط مكشوف <span class="gold">فوق مربع أرضك</span> وبيغطي اللي تحته.</p>
+      <p>• <span class="gold">السرقة في لعب الاتنين بس:</span> لو كارتك طابق أعلى كارت في مجموعة الخصم، تاخد الكروت المتتالية من نفس الرتبة من فوق مجموعته، وتقف عند أول رتبة مختلفة. ولو طابق الأرض والخصم في نفس الوقت <span class="gold">بتاخد الاتنين</span>. في ٣ و٤ لاعبين مفيش سرقة — الأكل من وش كومات الأرض بس.</p>
+      <p>• أعلى كروت مجموعتك من نفس الرتبة ممكن تنضم للأكلة — بشرط الأكلة تكون بدأت بمطابقة خارجية (أرض أو خصم). مينفعش تاكل من مجموعتك لوحدها.</p>
+      <p>• <span class="gold">بصّة على المجموعة:</span> دوس على مربع مجموعة أي لاعب عشان تشوف <span class="gold">آخر أكلة</span> خدها بس وعدد كروت مجموعته — اللي تحت آخر أكلة بيضل مستخبي.</p>
+      <p>• <span class="gold">الشلّة:</span> ٤ كروت نفس الرتبة، واحد من كل نوع — أقل من ٤ كروت مبتتحسبش شلّة أبداً. أول ما تكمل بتتفصل وتبقى محمية من السرقة: شلّة عادية = <span class="gold">12 نقطة</span>، شلّة الجاكات = <span class="gold">20 نقطة</span>. واللعبة بتوريك الكروت الأربعة اللي كوّنوا كل شلّة في رسالة الاحتفال وفي بصّة المجموعة عشان تتحقق بنفسك.</p>
+      <p>• التوزيع: لاعبان ٦ كروت، ٣ لاعبين ٥ (وفي أول دورة بس بيتحط كارت مكشوف زيادة في أرض آخر لاعب في ترتيب البداية)، ٤ لاعبين ٤ — وبعدها توزيعات من ٤ كروت لحد ما الدِك يخلص.</p>
+      <p>• آخر الدورة: كل كارت مفرد = نقطة، والجاك المفرد = <span class="gold">3 نقط</span> (A وQ وK المفردين بنقطة واحدة). كروت الأرض اللي فاضلة بتروح لآخر لاعب أكل في الدورة. اللي يوصل للهدف الأول بأعلى رصيد بيكسب.</p>
+      <div id="logbox" style="display:none"></div>
+      <button class="btn primary" id="resumeBtn">كمّل لعب</button>
+      <button class="btn" id="newGameBtn">لعبة جديدة</button>
+      <button class="btn" id="backMenuBtn">العودة للقائمة الرئيسية</button>
+    </div>
+  </div>
+
+  <!-- collection peek -->
+  <div class="overlay" id="peekOverlay">
+    <div class="sheet dark">
+      <h2 id="peekTitle">آخر أكلة</h2>
+      <div class="peek-cards" id="peekCards"></div>
+      <div class="peek-meta" id="peekMeta"></div>
+      <div class="peek-note">دي آخر أكلة بس — باقي المجموعة اللي تحتها مستخبي ومبيبانش.</div>
+      <button class="btn primary" id="peekClose">إغلاق</button>
+    </div>
+  </div>
+
+  <!-- cycle end -->
+  <div class="overlay" id="cycleScreen">
+    <div class="sheet">
+      <h2 id="cycleTitle">نتيجة الدورة</h2>
+      <div id="cycleBody"></div>
+      <button class="btn primary" id="cycleBtn">الدورة اللي بعدها</button>
+    </div>
+  </div>
+
+  <!-- winner -->
+  <div class="overlay" id="winScreen">
+    <div class="sheet">
+      <h2 id="winTitle">🏆</h2>
+      <p class="tc" id="winBody" style="font-size:15px;"></p>
+      <button class="btn primary" id="againBtn">العب تاني</button>
+      <button class="btn" id="winMenuBtn">القائمة الرئيسية</button>
+    </div>
+  </div>
+
+  <!-- نهاية دورة / مباراة أونلاين (من حالة السيرفر) -->
+  <div class="overlay" id="onlineEndScreen">
+    <div class="sheet">
+      <h2 id="osTitle">نتيجة الدورة</h2>
+      <div id="osBody"></div>
+      <button class="btn primary" id="osNextBtn">ابدأ الدورة اللي بعدها</button>
+      <button class="btn primary" id="osRematchBtn" style="display:none">🔁 ماتش جديد</button>
+      <button class="btn" id="osLeaveBtn">خروج من الغرفة</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* === ENGINE START === */
+var SUITS = ['♠','♥','♦','♣'];
+var RANK_LBL = {1:'A',11:'J',12:'Q',13:'K'};
+function rankLbl(r){ return RANK_LBL[r] || String(r); }
+function mkCard(rank, suit){ return {rank:rank, suit:suit, id:rank+'-'+suit}; }
+function newDeck(){
+  var d=[]; for(var r=1;r<=13;r++) for(var s=0;s<4;s++) d.push(mkCard(r,s)); return d;
+}
+/* خلط احترافي زي خسرانة: ٧ مرات Fisher-Yates بعشوائية crypto.getRandomValues
+   مع قطع للدِك بين كل مرة والتانية — مفيش توزيعات بنمط ثابت أبداً. */
+function randBelow(n){
+  try{
+    var limit = Math.floor(4294967296 / n) * n, a = new Uint32Array(1);
+    do{ crypto.getRandomValues(a); }while(a[0] >= limit);
+    return a[0] % n;
+  }catch(e){ return Math.floor(Math.random() * n); }
+}
+function shuffle(a){
+  for(var pass=0; pass<7; pass++){
+    for(var i=a.length-1;i>0;i--){ var j=randBelow(i+1); var t=a[i]; a[i]=a[j]; a[j]=t; }
+    if(a.length>2){ var cut = 1 + randBelow(a.length-1); var head = a.splice(0,cut); for(var k=0;k<head.length;k++) a.push(head[k]); }
+  }
+  return a;
+}
+function maxSameRank(hand){
+  var c={}, m=0; hand.forEach(function(k){ c[k.rank]=(c[k.rank]||0)+1; if(c[k.rank]>m)m=c[k.rank]; }); return m;
+}
+var OPEN_SIZE = {2:6, 3:5, 4:4};
+/* Opening deal for n players; try (if possible) max 2 of same rank per hand. */
+function dealOpening(deck, n){
+  var size = OPEN_SIZE[n];
+  for(var attempt=0; attempt<80; attempt++){
+    var d = shuffle(deck.slice()), hands = [], ok = true;
+    for(var p=0;p<n;p++){ var h = d.slice(p*size,(p+1)*size); hands.push(h); if(maxSameRank(h)>2) ok=false; }
+    if(ok) return {hands:hands, rest:d.slice(n*size)};
+  }
+  var d2 = shuffle(deck.slice()), hs = [];
+  for(var q=0;q<n;q++) hs.push(d2.slice(q*size,(q+1)*size));
+  return {hands:hs, rest:d2.slice(n*size)};
+}
+/* What would playing `card` capture for player p? Returns null if no external match.
+   Ground: top card of EVERY player's ground pile. Steal: 2-player games only. */
+function computeCapture(st, p, card){
+  var r = card.rank, groundTakes = [];
+  for(var g=0; g<st.n; g++){
+    var pile = st.ground[g];
+    if(pile.length && pile[pile.length-1].rank===r) groundTakes.push(g);
+  }
+  var stealRun = [];
+  if(st.n===2){
+    var oc = st.collection[1-p];
+    for(var i=oc.length-1; i>=0; i--){ if(oc[i].rank===r) stealRun.unshift(oc[i]); else break; }
+  }
+  if(!groundTakes.length && !stealRun.length) return null;
+  var ownRun = [];
+  var mc = st.collection[p];
+  for(var j=mc.length-1; j>=0; j--){ if(mc[j].rank===r) ownRun.unshift(mc[j]); else break; }
+  return {groundTakes:groundTakes, stealRun:stealRun, ownRun:ownRun};
+}
+/* Remove all complete shallas from a collection array (mutates).
+   A shalla is EXACTLY all 4 suits of one rank (♠♥♦♣) present as 4 SEPARATE
+   physical cards (4 distinct card ids) — 2 or 3 cards of a rank, or a suit
+   repeated, NEVER form one. Returns {points, ranks:[...], sets:[{rank, cards:[...]}]}
+   where sets records the actual 4 cards of each shalla so the game can show them. */
+function extractShallas(coll){
+  var gained = 0, ranks = [], sets = [];
+  var changed = true;
+  while(changed){
+    changed = false;
+    var byRank = {};
+    coll.forEach(function(k, idx){ (byRank[k.rank]=byRank[k.rank]||[]).push(idx); });
+    for(var r in byRank){
+      var idxs = byRank[r], bySuit = {};
+      idxs.forEach(function(ix){ var s = coll[ix].suit; if(!bySuit[s]) bySuit[s]=[]; bySuit[s].push(ix); });
+      var suits = Object.keys(bySuit);
+      if(suits.length===4){
+        /* one candidate card per suit; the 4 chosen cards must be 4 distinct
+           physical cards (distinct ids) — a duplicated reference/id can never
+           stand in for a missing suit */
+        var chosen = suits.map(function(s){ return bySuit[s][0]; });
+        var ids = {}, distinct = true;
+        chosen.forEach(function(ix){ if(ids[coll[ix].id]) distinct = false; ids[coll[ix].id] = 1; });
+        if(!distinct) continue;
+        var cards = chosen.map(function(ix){ return coll[ix]; });
+        chosen.slice().sort(function(a,b){return b-a;}).forEach(function(ix){ coll.splice(ix,1); });
+        gained += (Number(r)===11 ? 20 : 12);
+        ranks.push(Number(r));
+        sets.push({rank:Number(r), cards:cards});
+        changed = true; break;
+      }
+    }
+  }
+  return {points:gained, ranks:ranks, sets:sets};
+}
+function cardLbl(k){ return rankLbl(k.rank) + SUITS[k.suit]; }
+function shallaSetLbl(set){ return 'شلّة ' + rankLbl(set.rank) + ' (' + set.cards.map(cardLbl).join(' ') + ')'; }
+function singlesPoints(coll){
+  var pts = 0; coll.forEach(function(k){ pts += (k.rank===11 ? 3 : 1); }); return pts;
+}
+/* Apply a play. st: {n, hands, ground, collection, shallas, banked, lastCapturer, lastTake} */
+function applyPlay(st, p, handIdx){
+  var card = st.hands[p].splice(handIdx,1)[0];
+  var cap = computeCapture(st, p, card);
+  var ev = {card:card, captured:0, stole:0, groundTook:0, groundFrom:[], shallaRanks:[], shallaPoints:0, shallaSets:[], trailed:false, taken:[]};
+  if(!cap){
+    st.ground[p].push(card); ev.trailed = true; return ev;
+  }
+  var taken = [];
+  cap.groundTakes.forEach(function(g){ taken.push(st.ground[g].pop()); ev.groundTook++; ev.groundFrom.push(g); });
+  if(cap.stealRun.length){ st.collection[1-p].splice(st.collection[1-p].length - cap.stealRun.length, cap.stealRun.length); taken = taken.concat(cap.stealRun); ev.stole = cap.stealRun.length;
+    var vt = st.lastTake[1-p]; if(vt && vt.length) vt.splice(Math.max(0, vt.length - cap.stealRun.length)); }
+  if(cap.ownRun.length){ st.collection[p].splice(st.collection[p].length - cap.ownRun.length, cap.ownRun.length); taken = taken.concat(cap.ownRun); }
+  taken.push(card);
+  taken.forEach(function(k){ st.collection[p].push(k); });
+  ev.captured = taken.length; ev.taken = taken.slice();
+  st.lastCapturer = p;
+  st.lastTake[p] = taken.slice();
+  var ex = extractShallas(st.collection[p]);
+  if(ex.ranks.length){ st.banked[p]+=ex.points; ex.ranks.forEach(function(r){ st.shallas[p].push(r); }); if(st.shallaSets) ex.sets.forEach(function(s){ st.shallaSets[p].push(s); }); ev.shallaRanks = ex.ranks; ev.shallaPoints = ex.points; ev.shallaSets = ex.sets; }
+  return ev;
+}
+/* Redeal when every hand is empty. Returns 'dealt' or 'end'. */
+function dealNext(st){
+  if(st.deck.length < st.n) return 'end';
+  var per = Math.min(4, Math.floor(st.deck.length / st.n));
+  if(per < 1) return 'end';
+  for(var k=0;k<per;k++) for(var p=0;p<st.n;p++) st.hands[p].push(st.deck.pop());
+  return 'dealt';
+}
+/* Cycle end: leftover ground (+ any undealt deck cards) to last capturer, then score. */
+function endCycleCore(st){
+  var leftover = 0, endShallaSets = [];
+  if(st.lastCapturer >= 0){
+    var left = [];
+    for(var g=0; g<st.n; g++){ left = left.concat(st.ground[g]); st.ground[g] = []; }
+    left = left.concat(st.deck); st.deck = [];
+    if(left.length){
+      left.forEach(function(k){ st.collection[st.lastCapturer].push(k); });
+      st.lastTake[st.lastCapturer] = left.slice();
+      leftover = left.length;
+      var ex = extractShallas(st.collection[st.lastCapturer]);
+      if(ex.ranks.length){ st.banked[st.lastCapturer]+=ex.points; st.cycleShallaPts[st.lastCapturer]+=ex.points; ex.ranks.forEach(function(r){ st.shallas[st.lastCapturer].push(r); }); if(st.shallaSets) ex.sets.forEach(function(s){ st.shallaSets[st.lastCapturer].push(s); }); endShallaSets = ex.sets; }
+    }
+  } else { st.deck = []; for(var g2=0; g2<st.n; g2++) st.ground[g2] = []; }
+  var cyclePts = [], detail = [];
+  for(var p=0;p<st.n;p++){
+    var sp = singlesPoints(st.collection[p]);
+    cyclePts[p] = sp + st.cycleShallaPts[p];
+    st.totals[p] += cyclePts[p];
+    detail.push({singles: st.collection[p].length, singlesPts: sp,
+      jacks: st.collection[p].filter(function(k){return k.rank===11;}).length,
+      shallaPts: st.cycleShallaPts[p], cycle: cyclePts[p], total: st.totals[p]});
+  }
+  return {cyclePts:cyclePts, detail:detail, leftover:leftover, endShallaSets:endShallaSets};
+}
+/* ===== كمبيوتر بأربع مستويات (سهل/متوسط/صعب/محترف) — نفس منطق bot.js بتاع
+   السيرفر في الأساس، وممتد في الصعب والمحترف، عشان الكمبيوتر المحلي والأونلاين
+   يلعبوا بنفس الطريقة. المستوى المختار (chosenDiff) بيتحكم في كل كراسي الكمبيوتر. ===== */
+function suitsInRank(cards, rank){ var s = {}; cards.forEach(function(c){ if(c.rank===rank) s[c.suit]=1; }); return Object.keys(s).length; }
+function suitsAfterTake(st, p, card, cap){
+  var all = st.collection[p].slice();
+  if(cap){
+    cap.groundTakes.forEach(function(g){ var pile = st.ground[g]; all.push(pile[pile.length-1]); });
+    all = all.concat(cap.stealRun);
+  }
+  all.push(card);
+  return suitsInRank(all, card.rank);
+}
+/* تقييم الأكلة — أساسه بتاع bot.js: خارجي ×10، سرقة +15، إكمال شلّة +60 */
+function scoreCaptureTier(st, p, card, cap, lvl){
+  var external = cap.groundTakes.length + cap.stealRun.length;
+  var s = external * 10 + cap.ownRun.length * 2;
+  if(cap.stealRun.length) s += 15;                 /* السرقة بتضر الخصم كمان */
+  var suits = suitsAfterTake(st, p, card, cap);
+  if(suits === 4) s += 60;                          /* بتكمّل شلّة */
+  if(lvl === 'hard' || lvl === 'pro'){
+    if(suits === 3) s += 18; else if(suits === 2) s += 5;  /* بتقرّب من شلّة */
+    if(st.deck && st.deck.length === 0) s += 6;     /* سباق «آخر واحد أكل» */
+  }
+  if(lvl === 'pro' && st.deck && st.deck.length === 0){
+    var left = 0; st.hands.forEach(function(h){ left += h.length; });
+    if(left <= st.n * 2) s += 10;                   /* أواخر الدورة: الأكلة بتقرّبك من كروت الأرض الفاضلة */
+  }
+  return s;
+}
+/* عدد كروت الرتبة اللي اتشافت علناً (أراضي + مجموعات + شلّات + إيدي) — عدّ الورق للمحترف */
+function seenCountOfRank(st, p, rank){
+  var seen = {};
+  function add(c){ if(c && c.rank === rank) seen[c.id] = 1; }
+  for(var g=0; g<st.n; g++){
+    st.ground[g].forEach(add);
+    st.collection[g].forEach(add);
+    if(st.shallaSets) st.shallaSets[g].forEach(function(set){ set.cards.forEach(add); });
+  }
+  st.hands[p].forEach(add);
+  return Object.keys(seen).length;
+}
+/* تقييم الرمي (من غير أكلة) — أساسه بتاع bot.js */
+function scoreTrailTier(st, p, card, lvl){
+  var n = st.n, s = (lvl === 'medium') ? Math.random() * 3 : Math.random() * 1.5;
+  /* متدّيش اللي بعدك أكلة جاهزة: رتبة على وش مجموعة الخصم (سرقة في الاتنين) */
+  if(n === 2){
+    var oppTop = st.collection[1-p][st.collection[1-p].length - 1];
+    if(oppTop && oppTop.rank === card.rank) s -= 6;
+  }
+  for(var i=0; i<n; i++){
+    if(i === p) continue;
+    var t = st.ground[i][st.ground[i].length - 1];
+    if(t && t.rank === card.rank) s -= 3;
+  }
+  var inColl = st.collection[p].filter(function(c){ return c.rank === card.rank; }).length;
+  if(inColl >= 2) s -= 4;                           /* متضيّعش تقدّمك نحو شلّة */
+  var inHand = st.hands[p].filter(function(c){ return c.rank === card.rank; }).length;
+  if(inHand >= 2) s += 2;                           /* لسه معاك نسخة تاكل بيها */
+  if(lvl === 'hard' || lvl === 'pro'){
+    for(var o=0; o<n; o++){
+      if(o === p) continue;
+      var oc = st.collection[o].filter(function(c){ return c.rank === card.rank; }).length;
+      if(oc >= 2) s -= 8;                           /* الخصم بيجمّع الرتبة دي — متغذّيهوش */
+    }
+    if(suitsInRank(st.collection[p], card.rank) >= 2) s -= 5;
+  }
+  if(lvl === 'pro'){
+    var seen = seenCountOfRank(st, p, card.rank);
+    if(seen >= 4) s += 10; else if(seen === 3) s += 4;   /* رتبة ميتة: محدش يقدر ياكلها */
+    var nxt = (p + 1) % n, lt = st.lastTake ? st.lastTake[nxt] : null;
+    if(lt && lt.some(function(c){ return c.rank === card.rank; })) s -= 5;  /* اللي بعدي لسه واكل برتبة دي — بيصطادها */
+    if(st.lastCapturer === p && st.deck && st.deck.length === 0) s += 3;    /* أنا آخر واحد أكل — الرمي الآمن مريح */
+  }
+  return s;
+}
+function aiChoose(st, p){
+  var lvl = (typeof chosenDiff !== 'undefined' && chosenDiff) ? chosenDiff : 'medium';
+  var hand = st.hands[p];
+  if(!hand.length) return 0;
+  var opts = hand.map(function(card, i){ return {i:i, card:card, cap:computeCapture(st, p, card)}; });
+  if(lvl === 'easy'){
+    /* سهل: أكلة باينة؟ ياخدها (وأحياناً أي أكلة). غير كده رمي شبه عشوائي */
+    var caps = opts.filter(function(o){ return !!o.cap; });
+    if(caps.length){
+      caps.sort(function(a, b){ return (b.cap.groundTakes.length + b.cap.stealRun.length) - (a.cap.groundTakes.length + a.cap.stealRun.length); });
+      var pickE = (caps.length > 1 && Math.random() < 0.3) ? caps[Math.floor(Math.random() * caps.length)] : caps[0];
+      return pickE.i;
+    }
+    return opts[Math.floor(Math.random() * opts.length)].i;
+  }
+  var scored = opts.map(function(o){
+    return {i:o.i, score: o.cap ? scoreCaptureTier(st, p, o.card, o.cap, lvl) : scoreTrailTier(st, p, o.card, lvl)};
+  });
+  scored.sort(function(a, b){ return b.score - a.score; });
+  var pick = scored[0];
+  if(lvl === 'medium' && scored.length > 1 && Math.random() < 0.15) pick = scored[1];  /* متوسط يغلط أحياناً زي bot.js */
+  return pick.i;
+}
+/* === ENGINE END === */
+
+/* ================= GAME STATE / UI ================= */
+var POS_OF = {0:'me', 1:'top', 2:'left', 3:'right'};
+var G = null;
+function nameOf(p){
+  if(p===0) return 'إنت';
+  if(G && G.n===2) return 'الكمبيوتر';
+  return 'كمبيوتر ' + p;
+}
+function freshState(n, target){
+  var arr = function(){ var a=[]; for(var i=0;i<n;i++) a.push([]); return a; };
+  var zeros = function(){ var a=[]; for(var i=0;i<n;i++) a.push(0); return a; };
+  return {
+    n:n, target:target, totals:zeros(), cycleNo:0, starter:0, turn:0,
+    hands:arr(), ground:arr(), collection:arr(), shallas:arr(), shallaSets:arr(),
+    banked:zeros(), deck:[], lastCapturer:-1, lastTake:arr(),
+    cycleShallaPts:zeros(), over:false, busy:false, log:[]
+  };
+}
+function startCycle(){
+  G.cycleNo++;
+  var dealt = dealOpening(newDeck(), G.n);
+  G.hands = dealt.hands; G.deck = dealt.rest;
+  G.ground = []; G.collection = []; G.shallas = []; G.lastTake = []; G.shallaSets = [];
+  for(var i=0;i<G.n;i++){ G.ground.push([]); G.collection.push([]); G.shallas.push([]); G.lastTake.push([]); G.shallaSets.push([]); }
+  G.banked = []; G.cycleShallaPts = [];
+  for(var j=0;j<G.n;j++){ G.banked.push(0); G.cycleShallaPts.push(0); }
+  G.lastCapturer = -1;
+  G.starter = (G.cycleNo-1) % G.n;
+  G.turn = G.starter;
+  var extraNote = '';
+  if(G.n===3 && G.cycleNo===1){
+    var lastInOrder = (G.starter + G.n - 1) % G.n;
+    var extra = G.deck.pop();
+    G.ground[lastInOrder].push(extra);
+    extraNote = ' — وكارت مكشوف زيادة في أرض ' + nameOf(lastInOrder);
+    log('كارت زيادة مكشوف في أرض ' + nameOf(lastInOrder) + ': ' + rankLbl(extra.rank) + SUITS[extra.suit]);
+  }
+  say('دورة جديدة رقم ' + G.cycleNo + ' — ' + (G.turn===0 ? 'إنت تبدأ' : nameOf(G.turn) + ' يبدأ') + extraNote);
+  log(nameOf(G.turn) + ' بدأ الدورة ' + G.cycleNo);
+  /* مشهد الخلط قبل ما اللعب يبدأ فعلياً — اليد مقفولة لحد ما يخلص (أو يتداس) */
+  G.busy = true;
+  render();
+  playShuffleScene(function(){ if(!G) return; G.busy = false; render(); maybeAI(); });
+}
+function say(t){ var m=document.getElementById('msg'); m.textContent=t; m.classList.remove('pop'); void m.offsetWidth; m.classList.add('pop'); }
+function log(t){ if(!G) return; G.log.unshift(t); if(G.log.length>40) G.log.pop(); }
+function flash(t){ var f=document.getElementById('flash'); f.textContent=t; f.classList.remove('show'); void f.offsetWidth; f.classList.add('show'); setTimeout(function(){ f.classList.remove('show'); },1650); }
+
+function describeEvent(p, ev){
+  var who = nameOf(p);
+  var cn = rankLbl(ev.card.rank) + SUITS[ev.card.suit];
+  if(ev.trailed) return who + ' حط ' + cn + ' على أرضه';
+  var parts = [];
+  if(ev.groundTook) parts.push(p===0 ? 'أكلت من الأرض' : 'أكل من الأرض');
+  if(ev.stole) parts.push(p===0 ? 'سرقت ' + ev.stole + ' من مجموعة الخصم' : 'سرق ' + ev.stole + ' من مجموعتك');
+  var s = who + ' لعب ' + cn + ' — ' + (parts.length? parts.join(' و') : (p===0?'أكلت':'أكل')) + ' (' + ev.captured + ' كارت)';
+  if(ev.shallaSets && ev.shallaSets.length) s += ' — كوّن ' + ev.shallaSets.map(shallaSetLbl).join(' و') + '!';
+  else if(ev.shallaRanks.length) s += ' — كوّن شلّة ' + ev.shallaRanks.map(rankLbl).join(' و') + '!';
+  return s;
+}
+function doPlay(p, idx){
+  var ev = applyPlay(G, p, idx);
+  if(ev.shallaRanks.length){ G.cycleShallaPts[p]+= ev.shallaPoints||0; flash('🎉 ' + (ev.shallaSets && ev.shallaSets.length ? ev.shallaSets.map(shallaSetLbl).join('، ') : 'شلّة ' + ev.shallaRanks.map(rankLbl).join('، ')) + ' +' + (ev.shallaPoints||0)); }
+  var msg = describeEvent(p, ev);
+  say(msg); log(msg);
+  G.turn = (p+1) % G.n;
+  render();
+  afterTurn();
+}
+function afterTurn(){
+  var allEmpty = G.hands.every(function(h){ return h.length===0; });
+  if(allEmpty){
+    if(dealNext(G)==='dealt'){
+      say('اتوزعت كروت جديدة — فاضل في الدِك ' + G.deck.length);
+      log('توزيعة جديدة، فاضل في الدِك ' + G.deck.length);
+      render(); maybeAI(); return;
+    }
+    endCycle(); return;
+  }
+  maybeAI();
+}
+function maybeAI(){
+  if(!G || G.over) return;
+  if(G.turn!==0 && G.hands[G.turn] && G.hands[G.turn].length){
+    G.busy = true; render();
+    var p = G.turn;
+    setTimeout(function(){
+      if(!G || G.over || G.turn!==p) return;
+      var idx = aiChoose(G, p);
+      G.busy = false;
+      doPlay(p, idx);
+    }, 700);
+  }
+}
+function endCycle(){
+  var res = endCycleCore(G);
+  var leftoverNote = res.leftover
+    ? 'كروت الأرض اللي فاضلة (' + res.leftover + ') راحت لـ' + (G.lastCapturer===0?'يك':nameOf(G.lastCapturer)) + ' — آخر واحد أكل'
+    : 'مفيش كروت فاضلة على الأرض';
+  var rows = '';
+  for(var p=0;p<G.n;p++){
+    var d = res.detail[p];
+    rows += '<tr><td>' + nameOf(p) + '</td><td>' + d.singles + ' كارت (' + d.singlesPts + ')</td><td>' + d.jacks + '</td><td>' + d.shallaPts + '</td><td class="num">' + d.cycle + '</td><td class="num">' + d.total + '</td></tr>';
+  }
+  log('انتهت الدورة ' + G.cycleNo + ': ' + res.cyclePts.map(function(v,p2){ return nameOf(p2) + ' +' + v; }).join('، '));
+  render();
+  var maxTotal = Math.max.apply(null, G.totals);
+  var leaders = G.totals.filter(function(t){ return t===maxTotal; }).length;
+  var reached = maxTotal >= G.target;
+  if(reached && leaders===1){
+    G.over = true;
+    var w = G.totals.indexOf(maxTotal);
+    document.getElementById('winTitle').textContent = w===0 ? '🏆 كسبت يا بطل!' : '🤖 ' + nameOf(w) + ' كسب';
+    document.getElementById('winBody').innerHTML = 'النتيجة النهائية: ' + G.totals.map(function(t,p2){ return nameOf(p2) + ' <b>' + t + '</b>'; }).join(' — ') + '<br>الهدف كان ' + G.target + ' نقطة.';
+    show('winScreen'); return;
+  }
+  var endShallaNote = '';
+  if(res.endShallaSets && res.endShallaSets.length){
+    endShallaNote = ' — ومنها اتكوّنت ' + res.endShallaSets.map(shallaSetLbl).join(' و') + ' عند ' + nameOf(G.lastCapturer) + ' بعد ما الكروت دي انضافت لمجموعته';
+    log('شلّة اتكوّنت في حساب الدورة عند ' + nameOf(G.lastCapturer) + ': ' + res.endShallaSets.map(shallaSetLbl).join('، '));
+  }
+  document.getElementById('cycleTitle').textContent = 'نتيجة الدورة ' + G.cycleNo;
+  document.getElementById('cycleBody').innerHTML =
+    '<table class="score"><tr><th>اللاعب</th><th>المفردات</th><th>جاكات مفردة</th><th>شلّات</th><th>دورة</th><th>المجموع</th></tr>' + rows + '</table>' +
+    '<p class="tc">' + leftoverNote + endShallaNote + '</p>' +
+    '<p class="tc">الهدف: <span class="gold">' + G.target + '</span> — ' + (reached ? 'تعادل عند الهدف! دورة كمان تحسم.' : 'لسه محدش وصل للهدف، نكمل دورة جديدة.') + '</p>';
+  document.getElementById('cycleBtn').textContent = 'ابدأ الدورة ' + (G.cycleNo+1);
+  show('cycleScreen');
+}
+
+/* ================= RENDER ================= */
+function cardEl(k, opts){
+  opts = opts||{};
+  var d = document.createElement('div');
+  d.className = 'card' + ((k.suit===1||k.suit===2) ? ' red' : '') + (opts.cls ? ' '+opts.cls : '');
+  var corner = '<span class="corner tl"><b>' + rankLbl(k.rank) + '</b><i>' + SUITS[k.suit] + '</i></span>' +
+               '<span class="corner br"><b>' + rankLbl(k.rank) + '</b><i>' + SUITS[k.suit] + '</i></span>';
+  var mid;
+  if(k.rank===1) mid = '<span class="ace-pip">' + SUITS[k.suit] + '</span>';
+  else if(k.rank>=11) mid = '<span class="face-art"><span class="face-letter">' + rankLbl(k.rank) + '</span><span class="face-suit">' + SUITS[k.suit] + '</span></span>';
+  else mid = '<span class="big-suit">' + SUITS[k.suit] + '</span>';
+  d.innerHTML = corner + mid;
+  return d;
+}
+function backEl(){
+  var d = document.createElement('div');
+  d.className = 'card back';
+  d.innerHTML = '<span class="back-frame"><span class="back-suits">♠♥♦♣</span><span class="back-logo">شلّح</span><span class="back-div"></span><span class="back-en">SHALLAH</span></span>';
+  return d;
+}
+function fillSlot(id, pile, emptyTxt, peekable){
+  var el = document.getElementById(id);
+  el.innerHTML = '';
+  if(!pile.length){ el.className = el.className.replace(/ ?\bslot\b/,'') ; el.classList.add('slot'); el.classList.add('empty'); if(peekable) el.classList.add('peekable'); el.textContent = emptyTxt; return; }
+  el.classList.remove('empty');
+  el.appendChild(cardEl(pile[pile.length-1]));
+  var c = document.createElement('span'); c.className='cnt'; c.textContent = pile.length; el.appendChild(c);
+}
+function render(){
+  if(!G) return;
+  var n = G.n;
+  document.getElementById('stage').className = 'stage p' + n;
+  document.getElementById('deckCount').textContent = G.deck.length;
+  document.getElementById('targetLbl').textContent = G.target;
+  document.getElementById('cycleLbl').textContent = G.cycleNo;
+  var lc = document.getElementById('lastCapPill');
+  if(G.lastCapturer>=0){ lc.style.display=''; document.getElementById('lastCapName').textContent = nameOf(G.lastCapturer); }
+  else lc.style.display='none';
+  /* side seats / side grounds visibility */
+  document.getElementById('seat-left').style.display = n>=3 ? '' : 'none';
+  document.getElementById('seat-right').style.display = n>=4 ? '' : 'none';
+  document.getElementById('hand-left').style.display = n>=3 ? '' : 'none';
+  document.getElementById('hand-right').style.display = n>=4 ? '' : 'none';
+  document.getElementById('gblock-left').style.display = n>=3 ? '' : 'none';
+  document.getElementById('gblock-right').style.display = n>=4 ? '' : 'none';
+  for(var p=0;p<n;p++){
+    var pos = POS_OF[p];
+    document.getElementById('seat-' + pos).classList.toggle('active', G.turn===p && !G.over);
+    var nm = document.getElementById('name-' + pos);
+    if(nm) nm.textContent = nameOf(p);
+    document.getElementById('score-' + pos).textContent = G.totals[p] + G.banked[p] + singlesPoints(G.collection[p]);
+    /* hands */
+    var handEl = document.getElementById('hand-' + pos);
+    handEl.innerHTML = '';
+    if(p===0){
+      var sorted = G.hands[0].map(function(k,i){ return {k:k,i:i}; }).sort(function(a,b){ return a.k.rank-b.k.rank || a.k.suit-b.k.suit; });
+      sorted.forEach(function(o){
+        var el = cardEl(o.k, {cls: (G.turn===0 && !G.busy && !G.over) ? 'playable' : ''});
+        el.setAttribute('role','button');
+        el.setAttribute('aria-label','العب ' + rankLbl(o.k.rank) + SUITS[o.k.suit]);
+        if(G.turn===0 && !G.busy && !G.over){
+          el.addEventListener('click', function(){ if(G.turn===0 && !G.busy && !G.over) doPlay(0, o.i); });
+        }
+        handEl.appendChild(el);
+      });
+    } else if(pos==='top'){
+      G.hands[p].forEach(function(){ handEl.appendChild(backEl()); });
+    } else {
+      G.hands[p].forEach(function(){ var m=document.createElement('span'); m.className='mini-back'; handEl.appendChild(m); });
+    }
+    /* ground in front of owner + collection beside avatar */
+    fillSlot('ground-' + pos, G.ground[p], '', false);
+    fillSlot('coll-' + pos, G.collection[p], '', true);
+    var box = document.getElementById('shallas-' + pos);
+    box.innerHTML = G.shallas[p].length
+      ? G.shallas[p].map(function(r, si){ var set = (G.shallaSets && G.shallaSets[p]) ? G.shallaSets[p][si] : null; return '<span class="shalla-chip"' + (set ? ' title="' + set.cards.map(cardLbl).join(' ') + '"' : '') + '>شلّة ' + rankLbl(r) + ' · ' + (r===11?20:12) + '</span>'; }).join('')
+      : '<span class="shalla-none">لا شلّة بعد</span>';
+  }
+  document.getElementById('turnline').textContent = G.over ? '' :
+    (G.turn===0 ? 'دورك — دوس على كارت عشان تلعبه' : 'دور ' + nameOf(G.turn) + '…');
+  var lb = document.getElementById('logbox');
+  lb.innerHTML = G.log.map(function(t){ return '• ' + t; }).join('<br>');
+}
+
+/* ================= PEEK ================= */
+function openPeek(p){
+  if(!G) return;
+  var batch = G.lastTake[p] || [];
+  document.getElementById('peekTitle').textContent = 'آخر أكلة — ' + nameOf(p);
+  var box = document.getElementById('peekCards');
+  box.innerHTML = '';
+  if(batch.length){ batch.forEach(function(k){ box.appendChild(cardEl(k)); }); }
+  else box.innerHTML = '<span style="align-self:center; font-weight:800; color:#aebbb2;">لسه مفيش أكلة — المجموعة فاضية</span>';
+  var totalCards = G.collection[p].length + G.shallas[p].length*4;
+  var meta = 'آخر أكلة: <b>' + batch.length + ' كارت</b> · إجمالي المجموعة: <b>' + totalCards + ' كارت</b>';
+  if(G.shallas[p].length) meta += '<br>شلّات مكتملة ومحمية: <b>' + G.shallas[p].length + '</b> (' + G.shallas[p].map(rankLbl).join('، ') + ')';
+  if(G.shallaSets && G.shallaSets[p] && G.shallaSets[p].length) meta += '<br>' + G.shallaSets[p].map(function(s){ return shallaSetLbl(s) + ' · <b>' + (s.rank===11?20:12) + ' نقطة</b>'; }).join('<br>');
+  document.getElementById('peekMeta').innerHTML = meta;
+  show('peekOverlay');
+}
+['me','top','left','right'].forEach(function(pos){
+  document.getElementById('coll-' + pos).addEventListener('click', function(){
+    if(typeof gameMode !== 'undefined' && gameMode === 'online' && typeof O !== 'undefined' && O){
+      var abs = absFromPos(pos);
+      if(abs >= 0) openPeekOnline(abs);
+      return;
+    }
+    if(!G) return;
+    var p = Number(Object.keys(POS_OF).filter(function(k){ return POS_OF[k]===pos; })[0]);
+    if(p < G.n) openPeek(p);
+  });
+});
+document.getElementById('peekClose').addEventListener('click', function(){ hide('peekOverlay'); });
+document.getElementById('peekOverlay').addEventListener('click', function(e){ if(e.target===this) hide('peekOverlay'); });
+
+/* ================= THEMES — نظام المظهر زي خسرانة =================
+   10 ستايلات ترابيزة × 10 ستايلات ورق (وش وضهر). الاختيار بيتحفظ على الجهاز
+   (shallah_table_theme / shallah_card_theme) وبيتطبق فوراً.
+   ثيم الغرفة (للأونلاين بعدين): setRoomTheme(t, c) بيفرض ثيم العرض من غير ما
+   يلمس الاختيارات المحفوظة، و clearRoomTheme() بيرجع للمحفوظ — زي خسرانة.
+   قاعدة ثابتة: ضهر كل كارت في كل ستايل عليه شعار «شلّح / SHALLAH» في إطار —
+   اللي بيتغير الألوان والخامات بس، الاسم عمره ما بيختفي. */
+var GOLD_STD   = {'--gold':'#c9a227','--gold-2':'#e8cf7a','--gold-3':'#f5e3ac','--gold-hi':'#f0d98c','--gold-deep':'#a37f16','--gold-dim':'#8a7225'};
+var GOLD_SILVER= {'--gold':'#b9bcc4','--gold-2':'#dfe1e6','--gold-3':'#f4f5f7','--gold-hi':'#e9eaee','--gold-deep':'#83858e','--gold-dim':'#6d6f78'};
+var GOLD_LILAC = {'--gold':'#9d86c8','--gold-2':'#cdbcf0','--gold-3':'#ece5fa','--gold-hi':'#ded2f5','--gold-deep':'#6f57a8','--gold-dim':'#5d4a85'};
+var RAIL_GOLD  = 'linear-gradient(155deg, #f9ecc0 0%, #e6c860 20%, #b8912c 42%, #8a6a1c 55%, #f0d98c 78%, #c9a227 100%)';
+function mkTable(name, felt, rail, gold){
+  var v = {'--felt-a':felt[0],'--felt-b':felt[1],'--felt-c':felt[2],'--felt-d':felt[3],'--rail-bg':rail};
+  var g = gold || GOLD_STD; for(var k in g) v[k] = g[k];
+  return {name:name, vars:v};
+}
+var TABLE_THEMES = [
+  mkTable('زمردي ملكي',   ['#1e8a5b','#146845','#0b4a30','#073a26'], RAIL_GOLD),
+  mkTable('أحمر مخملي',   ['#a52b38','#7e1e29','#571219','#3a0a0f'], 'linear-gradient(155deg, #f3d9b0 0%, #caa06a 20%, #8a5a30 42%, #5f3a1c 55%, #e8c88f 78%, #a87c44 100%)'),
+  mkTable('أزرق ملكي',    ['#2e6cb0','#1e4d84','#13355e','#0a2242'], RAIL_GOLD),
+  mkTable('بنفسجي ليلي',  ['#7a4fa6','#553179','#372052','#221236'], 'linear-gradient(155deg, #e9e2f7 0%, #b7a6d9 20%, #7a63a8 42%, #4c3870 55%, #d9cdf2 78%, #9683c4 100%)', GOLD_LILAC),
+  mkTable('أسود فحمي',    ['#4b4b54','#34343c','#1f1f25','#121217'], 'linear-gradient(155deg, #f2f2f5 0%, #b9b9c0 20%, #6d6d76 42%, #3f3f46 55%, #d9d9df 78%, #8b8b94 100%)', GOLD_SILVER),
+  mkTable('بني جلدي',     ['#8a5a34','#684325','#452a13','#2c190a'], 'linear-gradient(155deg, #d9a05e 0%, #a06a30 20%, #6e4520 42%, #472a10 55%, #c08b48 78%, #7d5326 100%)'),
+  mkTable('ذهبي رملي',    ['#96793c','#735b29','#4e3d1a','#33270e'], 'linear-gradient(155deg, #fff3c4 0%, #f0d060 20%, #c9a227 42%, #96771a 55%, #ffe98f 78%, #d9b64a 100%)'),
+  mkTable('فيروزي',       ['#28a797','#187d6f','#0f574c','#083830'], 'linear-gradient(155deg, #d8f5ee 0%, #8fd8cb 20%, #3fae9d 42%, #1f7a6c 55%, #bdeee3 78%, #5fc4b2 100%)'),
+  mkTable('رمادي حجري',   ['#6d7278','#4e5358','#33373b','#202327'], 'linear-gradient(155deg, #e8e9eb 0%, #b4b7bb 20%, #7e8287 42%, #55595e 55%, #d3d5d8 78%, #95999e 100%)', GOLD_SILVER),
+  mkTable('خشب الجوز',    ['#77653c','#57482a','#3a2f1a','#261c0e'], 'repeating-linear-gradient(94deg, rgba(0,0,0,.10) 0 5px, transparent 5px 13px), linear-gradient(155deg, #b9834a 0%, #8a5a2c 25%, #5f3c1a 48%, #3f2710 60%, #a06c36 82%, #6e4520 100%)')
+];
+function mkCardTheme(name, face, back){
+  return {name:name, vars:{
+    '--face-bg':face[0],'--face-ink':face[1],'--face-red':face[2],'--face-line':face[3],'--face-ring':face[4],
+    '--card-back-bg':back[0],'--card-back-frame':back[1],'--card-back-frame-soft':back[2],'--card-back-logo':back[3]}};
+}
+var CARD_THEMES = [
+  mkCardTheme('كلاسيكية ملكية',
+    ['linear-gradient(170deg, #ffffff, #fdfcf7 70%, #f4f1e6)','#23202b','#c1272d','#ddd6c2','#fffdf6'],
+    ['radial-gradient(120% 90% at 50% 0%, #116149 0%, #0a4230 45%, #062a1f 100%)','#d9b64a','rgba(217,182,74,.55)','#ecd284']),
+  mkCardTheme('مخملية حمراء',
+    ['linear-gradient(170deg, #fffaf1, #fdf6e4 70%, #f3e7cb)','#2b2020','#a31621','#e3d3ae','#fffaf1'],
+    ['repeating-linear-gradient(45deg, rgba(255,255,255,.04) 0 5px, transparent 5px 11px), radial-gradient(120% 90% at 50% 0%, #9c2434 0%, #671222 45%, #3d0812 100%)','#d9b64a','rgba(217,182,74,.55)','#f0d98c']),
+  mkCardTheme('زرقاء ملكية',
+    ['linear-gradient(170deg, #ffffff, #f4f8fd 70%, #e2ecf7)','#1d2733','#c1272d','#ccd9e6','#ffffff'],
+    ['radial-gradient(120% 90% at 50% 0%, #2563a8 0%, #143d6e 45%, #0a2242 100%)','#d9b64a','rgba(217,182,74,.55)','#ecd284']),
+  mkCardTheme('بنفسجية ليلية',
+    ['linear-gradient(170deg, #ffffff, #faf7ff 70%, #ece4f8)','#2a2138','#a92c50','#ddd0ee','#fdfaff'],
+    ['repeating-linear-gradient(45deg, rgba(255,255,255,.04) 0 5px, transparent 5px 11px), radial-gradient(120% 90% at 50% 0%, #6a4196 0%, #41256b 45%, #22103f 100%)','#cdbcf0','rgba(205,188,240,.5)','#e9e1fc']),
+  mkCardTheme('سوداء فاخرة',
+    ['linear-gradient(170deg, #33333a, #232328 70%, #17171b)','#f0e6c8','#e0685f','#57503c','#232328'],
+    ['repeating-linear-gradient(45deg, rgba(255,255,255,.05) 0 5px, transparent 5px 11px), radial-gradient(120% 90% at 50% 0%, #33333a 0%, #17171b 45%, #060607 100%)','#d9b64a','rgba(217,182,74,.55)','#ecd284']),
+  mkCardTheme('جلدية بنية',
+    ['linear-gradient(170deg, #fdf3dd, #f7ead0 70%, #ecd9b2)','#3a2a18','#a33327','#ddc491','#fdf6e3'],
+    ['radial-gradient(120% 90% at 50% 0%, #8a5a2c 0%, #57350f 45%, #2e1a05 100%)','#e0b96a','rgba(224,185,106,.55)','#f5df9e']),
+  mkCardTheme('ذهبية رملية',
+    ['linear-gradient(170deg, #fffdf4, #fdf6da 70%, #f1e2ae)','#2e2a12','#b03a26','#e0cd8f','#fffdf4'],
+    ['radial-gradient(120% 90% at 50% 0%, #dcbc62 0%, #b18f35 45%, #77601c 100%)','#4a3a10','rgba(74,58,16,.5)','#33270a']),
+  mkCardTheme('فيروزية',
+    ['linear-gradient(170deg, #ffffff, #f4fcfa 70%, #e0f2ec)','#20302c','#c1272d','#cfe4de','#ffffff'],
+    ['radial-gradient(120% 90% at 50% 0%, #23ab99 0%, #0f7263 45%, #06453b 100%)','#ffe9a8','rgba(255,233,168,.5)','#ffedb5']),
+  mkCardTheme('رمادية حجرية',
+    ['linear-gradient(170deg, #ffffff, #f4f4f6 70%, #e3e3e7)','#26262c','#b03a3a','#d5d5da','#ffffff'],
+    ['radial-gradient(120% 90% at 50% 0%, #767b82 0%, #484c52 45%, #232529 100%)','#d7d9de','rgba(215,217,222,.5)','#eef0f3']),
+  mkCardTheme('عتيقة',
+    ['linear-gradient(170deg, #f7ead2, #efdfba 70%, #e0ca97)','#4a3418','#9c3a2a','#d3ba7f','#f3e6c4'],
+    ['radial-gradient(120% 90% at 50% 0%, #7d5326 0%, #4c2f10 45%, #261503 100%)','#d9b64a','rgba(217,182,74,.55)','#f0d98c'])
+];
+var THEME_KEYS = ['--felt-a','--felt-b','--felt-c','--felt-d','--rail-bg','--gold','--gold-2','--gold-3','--gold-hi','--gold-deep','--gold-dim',
+  '--face-bg','--face-ink','--face-red','--face-line','--face-ring','--card-back-bg','--card-back-frame','--card-back-frame-soft','--card-back-logo'];
+var THEME_LS_T = 'shallah_table_theme', THEME_LS_C = 'shallah_card_theme';
+function themeLsGet(k, max){ try{ var v = Number(localStorage.getItem(k)); return (isNaN(v) || v < 0 || v >= max) ? 0 : v; }catch(e){ return 0; } }
+function themeLsSet(k, v){ try{ localStorage.setItem(k, String(v)); }catch(e){} }
+var savedTableTheme = themeLsGet(THEME_LS_T, TABLE_THEMES.length);
+var savedCardTheme  = themeLsGet(THEME_LS_C, CARD_THEMES.length);
+var roomTheme = null; /* {table, card} — يفرضه الأونلاين لاحقاً، لا يلمس المحفوظ */
+function effTable(){ return roomTheme ? roomTheme.table : savedTableTheme; }
+function effCard(){ return roomTheme ? roomTheme.card : savedCardTheme; }
+function wrapIdx(i, n){ return ((i % n) + n) % n; }
+function applyThemes(){
+  var r = document.documentElement.style, k;
+  THEME_KEYS.forEach(function(key){ r.removeProperty(key); });
+  var tv = TABLE_THEMES[effTable()].vars, cv = CARD_THEMES[effCard()].vars;
+  for(k in tv) r.setProperty(k, tv[k]);
+  for(k in cv) r.setProperty(k, cv[k]);
+  refreshThemeUI();
+}
+function setTableTheme(i){ savedTableTheme = wrapIdx(i, TABLE_THEMES.length); themeLsSet(THEME_LS_T, savedTableTheme); applyThemes(); if(window.__pushThemeToRoom) window.__pushThemeToRoom(); }
+function setCardTheme(i){ savedCardTheme = wrapIdx(i, CARD_THEMES.length); themeLsSet(THEME_LS_C, savedCardTheme); applyThemes(); if(window.__pushThemeToRoom) window.__pushThemeToRoom(); }
+/* واجهة ثيم الغرفة للأونلاين (زي خسرانة): الضيف مبيقدرش يغير ثيم الغرفة */
+window.setRoomTheme = function(t, c){ roomTheme = {table:wrapIdx(t, TABLE_THEMES.length), card:wrapIdx(c, CARD_THEMES.length)}; applyThemes(); };
+window.clearRoomTheme = function(){ roomTheme = null; applyThemes(); };
+function markGrid(id, idx){
+  var g = document.getElementById(id); if(!g) return;
+  for(var i=0;i<g.children.length;i++) g.children[i].classList.toggle('selected', i===idx);
+}
+function refreshThemeUI(){
+  var tt = TABLE_THEMES[effTable()], ct = CARD_THEMES[effCard()], el;
+  el = document.getElementById('tableThemeName'); if(el) el.textContent = tt.name;
+  el = document.getElementById('cardThemeName'); if(el) el.textContent = ct.name;
+  el = document.getElementById('tblName'); if(el) el.textContent = tt.name;
+  el = document.getElementById('crdName'); if(el) el.textContent = ct.name;
+  markGrid('tableThemeGrid', effTable());
+  markGrid('cardThemeGrid', effCard());
+  el = document.getElementById('tableThemeGrid'); if(el) el.classList.toggle('disabled', !!roomTheme);
+  el = document.getElementById('cardThemeGrid'); if(el) el.classList.toggle('disabled', !!roomTheme);
+  el = document.getElementById('roomThemeNote'); if(el) el.style.display = roomTheme ? '' : 'none';
+}
+function buildThemeGrids(){
+  var tg = document.getElementById('tableThemeGrid');
+  TABLE_THEMES.forEach(function(t, i){
+    var v = t.vars, b = document.createElement('button');
+    b.type = 'button'; b.className = 'theme-sw';
+    b.setAttribute('aria-label', 'ستايل ترابيزة: ' + t.name);
+    b.innerHTML = '<span class="sw-box" style="background:radial-gradient(ellipse 95% 80% at 50% 40%, ' + v['--felt-a'] + ', ' + v['--felt-c'] + ') padding-box, ' + v['--rail-bg'] + ' border-box; border:3px solid transparent;"></span><span class="sw-name">' + t.name + '</span>';
+    b.addEventListener('click', function(){ if(!roomTheme) setTableTheme(i); });
+    tg.appendChild(b);
+  });
+  var cg = document.getElementById('cardThemeGrid');
+  CARD_THEMES.forEach(function(t, i){
+    var v = t.vars, b = document.createElement('button');
+    b.type = 'button'; b.className = 'theme-sw';
+    b.setAttribute('aria-label', 'ستايل ورق: ' + t.name);
+    b.innerHTML = '<span class="sw-card" style="background:' + v['--card-back-bg'] + '; border:2px solid ' + v['--card-back-frame'] + '; color:' + v['--card-back-logo'] + ';">شلّح</span><span class="sw-name">' + t.name + '</span>';
+    b.addEventListener('click', function(){ if(!roomTheme) setCardTheme(i); });
+    cg.appendChild(b);
+  });
+}
+document.getElementById('tblPrev').addEventListener('click', function(){ if(!roomTheme) setTableTheme(savedTableTheme - 1); });
+document.getElementById('tblNext').addEventListener('click', function(){ if(!roomTheme) setTableTheme(savedTableTheme + 1); });
+document.getElementById('crdPrev').addEventListener('click', function(){ if(!roomTheme) setCardTheme(savedCardTheme - 1); });
+document.getElementById('crdNext').addEventListener('click', function(){ if(!roomTheme) setCardTheme(savedCardTheme + 1); });
+
+/* ================= WIRING ================= */
+function show(id){ document.getElementById(id).classList.add('show'); }
+function hide(id){ document.getElementById(id).classList.remove('show'); }
+var chosenTarget = 101, chosenCount = 2;
+var chosenDiff = 'medium'; /* مستوى الكمبيوتر المحلي: easy|medium|hard|pro */
+function segWire(id, attr, cb){
+  document.getElementById(id).addEventListener('click', function(e){
+    var b = e.target.closest('.choice'); if(!b) return;
+    cb(Number(b.dataset[attr]));
+    this.querySelectorAll('.choice').forEach(function(x){ x.classList.toggle('selected', x===b); });
+  });
+}
+segWire('targetSeg', 't', function(v){ chosenTarget = v; });
+segWire('countSeg', 'n', function(v){ chosenCount = v; });
+document.getElementById('diffSeg').addEventListener('click', function(e){
+  var b = e.target.closest('.choice'); if(!b) return;
+  chosenDiff = b.dataset.d;
+  this.querySelectorAll('.choice').forEach(function(x){ x.classList.toggle('selected', x===b); });
+});
+function newMatch(){
+  gameMode = 'local';
+  G = freshState(chosenCount, chosenTarget);
+  document.getElementById('avatar-me').textContent = 'إ';
+  hide('startScreen'); hide('winScreen'); hide('cycleScreen'); hide('menuScreen'); hide('peekOverlay'); hide('onlineEndScreen');
+  startCycle();
+}
+document.getElementById('playBtn').addEventListener('click', newMatch);
+document.getElementById('againBtn').addEventListener('click', newMatch);
+document.getElementById('newGameBtn').addEventListener('click', newMatch);
+document.getElementById('cycleBtn').addEventListener('click', function(){ hide('cycleScreen'); startCycle(); });
+document.getElementById('menuBtn').addEventListener('click', function(){
+  document.getElementById('logbox').style.display = G ? '' : 'none';
+  document.getElementById('newGameBtn').style.display = (typeof gameMode !== 'undefined' && gameMode === 'online') ? 'none' : '';
+  if(G) render();
+  show('menuScreen');
+});
+document.getElementById('resumeBtn').addEventListener('click', function(){ hide('menuScreen'); });
+document.getElementById('rulesBtnStart').addEventListener('click', function(){ show('menuScreen'); });
+function toMenu(){
+  if(typeof gameMode !== 'undefined' && gameMode === 'online') leaveOnlineRoom();
+  hide('menuScreen'); hide('winScreen'); hide('cycleScreen'); hide('peekOverlay'); hide('onlineEndScreen');
+  G = null;
+  document.getElementById('msg').textContent = 'أهلاً بيك في شلّح';
+  document.getElementById('avatar-me').textContent = 'إ';
+  show('startScreen'); showStartHome();
+}
+document.getElementById('backMenuBtn').addEventListener('click', toMenu);
+document.getElementById('winMenuBtn').addEventListener('click', toMenu);
+
+/* ================= مشهد خلط الورق =================
+   تجميلي بحت: دِك بضهر الثيم الحالي (شعار «شلّح / SHALLAH» المُؤطّر) بيتقسم
+   نصين وبيتداخل (riffle) وبعدين الورق بيطير للكراسي. ~ثانيتين، وبيتخطى بدوسة.
+   في الأونلاين بيتلعب لما السيرفر يعلن دورة جديدة — ومبيأخرش ولا بيحجب أي
+   تحديث حالة: الترابيزة بتترسم تحته عادي، وأي دورة جديدة بتقطعه وتبدأ من جديد. */
+var shScene = {playing:false, timer:null, cb:null};
+function playShuffleScene(cb){
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(reduce){ if(cb) cb(); return; }
+  if(shScene.playing) finishShuffleScene();
+  var sc = document.getElementById('shuffleScene');
+  var deck = document.getElementById('shDeck');
+  deck.innerHTML = '';
+  var cards = [];
+  for(var i=0; i<12; i++){
+    var w = document.createElement('div');
+    w.className = 'sh-card';
+    w.style.setProperty('--sx', (i % 2 ? 58 : -58) + 'px');
+    w.style.setProperty('--sr', (i % 2 ? -13 : 13) + 'deg');
+    w.style.animationDelay = (i * 75) + 'ms';
+    w.appendChild(backEl());
+    deck.appendChild(w); cards.push(w);
+  }
+  sc.classList.add('show');
+  shScene.playing = true; shScene.cb = cb || null;
+  void sc.offsetWidth;
+  cards.forEach(function(w){ w.classList.add('riffle'); });
+  var dirs = [[0,-185],[0,185],[-150,0],[150,0],[-108,-128],[108,-128],[-108,128],[108,128]];
+  shScene.timer = setTimeout(function(){
+    for(var j=0; j<8 && j<cards.length; j++){
+      var w2 = cards[cards.length - 1 - j];
+      w2.style.setProperty('--dx', dirs[j][0] + 'px');
+      w2.style.setProperty('--dy', dirs[j][1] + 'px');
+      w2.classList.remove('riffle');
+      w2.style.opacity = '1';
+      w2.classList.add('deal');
+    }
+    shScene.timer = setTimeout(finishShuffleScene, 620);
+  }, 1420);
+}
+function finishShuffleScene(){
+  if(shScene.timer){ clearTimeout(shScene.timer); shScene.timer = null; }
+  document.getElementById('shuffleScene').classList.remove('show');
+  var cb = shScene.cb; shScene.cb = null; shScene.playing = false;
+  if(cb) cb();
+}
+document.getElementById('shuffleScene').addEventListener('click', function(){ if(shScene.playing) finishShuffleScene(); });
+
+/* ================= شاشات البداية: تنقّل بين المشاهد ================= */
+var uiView = 'home';
+function hideStartViews(){
+  ['startHome','startSetup','onlineSetup','roomsView','lobbyView'].forEach(function(id){ document.getElementById(id).hidden = true; });
+}
+function showStartHome(){ hideStartViews(); document.getElementById('startHome').hidden = false; uiView = 'home'; }
+function showLocalSetup(){ hideStartViews(); document.getElementById('startSetup').hidden = false; uiView = 'setup'; }
+function showOnlineSetup(){
+  hideStartViews(); document.getElementById('onlineSetup').hidden = false; uiView = 'online';
+  var saved = lsGet('shallah_name');
+  if(saved && !document.getElementById('onlineName').value) document.getElementById('onlineName').value = saved;
+  roomPickTable = null; roomPickCards = null;
+  refreshRoomPickers();
+  setOnlineErr(''); setOnlineStatus('');
+}
+function showRoomsView(){ hideStartViews(); document.getElementById('roomsView').hidden = false; uiView = 'rooms'; }
+function showLobbyView(){
+  hideStartViews(); document.getElementById('lobbyView').hidden = false; uiView = 'lobby';
+  document.getElementById('lobbyCode').textContent = roomCode || '----';
+}
+document.getElementById('playCpuBtn').addEventListener('click', showLocalSetup);
+document.getElementById('onlineBtn').addEventListener('click', showOnlineSetup);
+document.getElementById('backHomeBtn').addEventListener('click', showStartHome);
+document.getElementById('onlineBackBtn').addEventListener('click', showStartHome);
+
+/* ================= الأونلاين — غرف بكود زي خسرانة =================
+   السيرفر هو الحكم: بيتعامل بالتوزيع والتحقق من كل لعبة، وبيبعت لكل لاعب
+   إيده هو بس. العميل بيبعت اللعبة (cardId) وبيرسم الحالة اللي توصله. */
+var ONLINE_SERVER = 'wss://shallah-server.onrender.com';
+var gameMode = 'local';              /* 'local' | 'online' */
+var ws = null, wsIntentionalClose = false;
+var onlineSize = 2, onlineTarget = 101, onlineListed = true;
+var onlineTurnTime = 20, createBotDiff = 'medium';
+var roomPickTable = null, roomPickCards = null;   /* اختيار «ثيم الغرفة» في شاشة الإنشاء (فهارس) */
+var onlinePhase = 'idle';            /* idle | connecting | lobby | playing */
+var mySeat = -1, roomCode = '', roomToken = '', roomSize = 2, roomHost = -1;
+var O = null;                        /* آخر {t:'state'} من السيرفر */
+var lobbyData = null;
+var roomsOpen = false, roomsTimer = null;
+var reconnecting = false;
+var lastEventKey = '', shownSummaryKey = '', skipNextEvent = true;
+var lastOnlinePhase = null, onlineCycleSeen = 0;
+var connectTimer = null, connectDeadline = 0, firstMsgSaved = null, connectFailCb = null;
+
+function escHtml(s){
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
+function lsDel(k){ try{ localStorage.removeItem(k); }catch(e){} }
+function setOnlineErr(t){ var e = document.getElementById('onlineErr'); if(e){ e.textContent = t || ''; e.classList.toggle('show', !!t); } }
+function setRoomsErr(t){ var e = document.getElementById('roomsErr'); if(e){ e.textContent = t || ''; e.classList.toggle('show', !!t); } }
+function setLobbyErr(t){ var e = document.getElementById('lobbyErr'); if(e){ e.textContent = t || ''; e.classList.toggle('show', !!t); } }
+function setOnlineStatus(t){ var e = document.getElementById('onlineStatus'); if(e) e.textContent = t || ''; }
+function getOnlineName(){
+  var v = document.getElementById('onlineName').value.trim();
+  if(v) lsSet('shallah_name', v);
+  return v;
+}
+function wsSend(obj){ if(ws && ws.readyState === 1) ws.send(JSON.stringify(obj)); }
+
+/* ---------- الاتصال: صبر على صحيان السيرفر (Render المجاني بينام) ----------
+   أول اتصال ممكن ياخد لحد دقيقة على ما السيرفر يصحى: بنفضل نحاول ونعرض
+   «بيتصل بالسيرفر…» — ومبنعرضش «مش قادر أوصل» إلا بعد محاولات حقيقية. */
+function onlineConnect(firstMsg, opts){
+  opts = opts || {};
+  wsIntentionalClose = false;
+  firstMsgSaved = firstMsg || null;
+  connectFailCb = opts.onFail || null;
+  connectDeadline = Date.now() + (opts.timeoutMs || 90000);
+  if(opts.status !== false && onlinePhase === 'connecting') setOnlineStatus('بيتصل بالسيرفر…');
+  tryConnectOnce();
+}
+function tryConnectOnce(){
+  if(ws){ try{ ws.onclose = null; ws.close(); }catch(e){} ws = null; }
+  try{ ws = new WebSocket(ONLINE_SERVER); }
+  catch(e){ scheduleConnectRetry(); return; }
+  ws.onopen = function(){
+    if(connectTimer){ clearTimeout(connectTimer); connectTimer = null; }
+    if(firstMsgSaved){ wsSend(firstMsgSaved); }
+  };
+  ws.onmessage = function(ev){
+    var m = null;
+    try{ m = JSON.parse(ev.data); }catch(e){ return; }
+    if(m) onlineOnMessage(m);
+  };
+  ws.onerror = function(){ /* onclose هيتصرف */ };
+  ws.onclose = function(){
+    if(wsIntentionalClose) return;
+    if(onlinePhase === 'connecting' || reconnecting){ scheduleConnectRetry(); return; }
+    if(roomCode && roomToken && onlinePhase !== 'idle'){ startReconnect(); return; }
+    if(roomsOpen){
+      onlineConnect({t:'list'}, {timeoutMs:60000, status:false, onFail:function(){ if(roomsOpen) setRoomsErr('مش قادر أوصل للسيرفر — دوس تحديث وجرّب تاني'); }});
+      return;
+    }
+    if(onlinePhase !== 'idle') onlineConnectFailed();
+  };
+}
+function scheduleConnectRetry(){
+  if(Date.now() > connectDeadline){
+    var f = connectFailCb; connectFailCb = null; firstMsgSaved = null;
+    if(f) f(); else onlineConnectFailed();
+    return;
+  }
+  if(onlinePhase === 'connecting') setOnlineStatus('بيتصل بالسيرفر… السيرفر ممكن يكون نايم وبيصحى، بنحاول تاني لوحدنا');
+  if(connectTimer) clearTimeout(connectTimer);
+  connectTimer = setTimeout(tryConnectOnce, 3000);
+}
+function onlineConnectFailed(){
+  closeRoomsList();
+  stopTurnTimer();
+  clearRoomTheme();
+  onlinePhase = 'idle'; reconnecting = false;
+  setOnlineStatus('');
+  show('startScreen');
+  showOnlineSetup();
+  setOnlineErr('مش قادر أوصل للسيرفر — اتأكد من النت وجرّب تاني');
+}
+/* قطع في نص الغرفة: بنرجع لنفس الكرسي بالتوكن المحفوظ لحد ما السيرفر يرد */
+function startReconnect(){
+  if(reconnecting) return;
+  reconnecting = true;
+  say('الاتصال قطع… بنحاول نرجع للغرفة');
+  onlineConnect({t:'rejoin', code:roomCode, token:roomToken}, {timeoutMs: 10 * 60 * 1000, status:false,
+    onFail:function(){
+      reconnecting = false;
+      say('الاتصال قطع ومش عارفين نرجع — ارجع للقائمة الرئيسية وحاول تاني');
+    }});
+}
+function stopReconnect(){
+  reconnecting = false;
+  if(connectTimer){ clearTimeout(connectTimer); connectTimer = null; }
+}
+
+/* ---------- ثيم الغرفة: اختيار صاحب الغرفة بيتطبق على الكل ---------- */
+function themeIdx(id, kind){
+  var m = /^([tc])(\d{1,2})$/.exec(String(id || ''));
+  if(!m || m[1] !== kind) return -1;
+  var n = Number(m[2]);
+  return (n >= 1 && n <= 10) ? n - 1 : -1;
+}
+function syncRoomTheme(theme){
+  if(!theme || mySeat === roomHost) return;   /* صاحب الغرفة هو المصدر — شاشته على ثيمه */
+  var t = themeIdx(theme.table, 't'), c = themeIdx(theme.cards, 'c');
+  if(t < 0 || c < 0) return;
+  if(!roomTheme || roomTheme.table !== t || roomTheme.card !== c) setRoomTheme(t, c);
+}
+/* صاحب الغرفة غيّر مظهره وهو جوه غرفة (من قائمة ☰) → ابعته للسيرفر عشان يوصل للكل */
+window.__pushThemeToRoom = function(){
+  if(gameMode === 'online' && roomCode && roomHost >= 0 && mySeat === roomHost &&
+     (onlinePhase === 'lobby' || onlinePhase === 'playing')){
+    wsSend({t:'theme', theme:{table:'t' + (savedTableTheme + 1), cards:'c' + (savedCardTheme + 1)}});
+  }
+};
+/* مختارات «ثيم الغرفة» في شاشة الإنشاء: بتبدأ من ثيمي الحالي ومبتمسش المحفوظ */
+function roomThemePick(){
+  return {
+    table: 't' + ((roomPickTable != null ? roomPickTable : savedTableTheme) + 1),
+    cards: 'c' + ((roomPickCards != null ? roomPickCards : savedCardTheme) + 1)
+  };
+}
+function refreshRoomPickers(){
+  var ti = roomPickTable != null ? roomPickTable : savedTableTheme;
+  var ci = roomPickCards != null ? roomPickCards : savedCardTheme;
+  var tn = document.getElementById('roomTblName'); if(tn) tn.textContent = TABLE_THEMES[ti].name;
+  var cn = document.getElementById('roomCrdName'); if(cn) cn.textContent = CARD_THEMES[ci].name;
+}
+document.getElementById('roomTblPrev').addEventListener('click', function(){ var cur = roomPickTable != null ? roomPickTable : savedTableTheme; roomPickTable = wrapIdx(cur - 1, TABLE_THEMES.length); refreshRoomPickers(); });
+document.getElementById('roomTblNext').addEventListener('click', function(){ var cur = roomPickTable != null ? roomPickTable : savedTableTheme; roomPickTable = wrapIdx(cur + 1, TABLE_THEMES.length); refreshRoomPickers(); });
+document.getElementById('roomCrdPrev').addEventListener('click', function(){ var cur = roomPickCards != null ? roomPickCards : savedCardTheme; roomPickCards = wrapIdx(cur - 1, CARD_THEMES.length); refreshRoomPickers(); });
+document.getElementById('roomCrdNext').addEventListener('click', function(){ var cur = roomPickCards != null ? roomPickCards : savedCardTheme; roomPickCards = wrapIdx(cur + 1, CARD_THEMES.length); refreshRoomPickers(); });
+
+/* ---------- عدّاد الدور ⏱ — من turnEndsIn في كل حالة ----------
+   البادج لاصق على أفاتار صاحب الدور وبيعدّ محلياً، وكل حالة جديدة بتظبطه.
+   مهم: renderOnline بيحافظ على كلاس tt-on (مبيرجعش يكتب className من الصفر
+   فيمسحه) — ده كان بَج خسرانة القديم اللي البادج فيه مبيظهرش أبداً. */
+var turnTimerInt = null, turnDeadline = 0;
+function stopTurnTimer(){
+  if(turnTimerInt){ clearInterval(turnTimerInt); turnTimerInt = null; }
+  turnDeadline = 0;
+  var st = document.getElementById('stage'); if(st) st.classList.remove('tt-on');
+  ['me','top','left','right'].forEach(function(pos){
+    var b = document.getElementById('badge-' + pos);
+    if(b){ b.classList.remove('mine'); b.classList.remove('low'); }
+  });
+}
+function paintTurnTimer(){
+  if(!O) return;
+  var left = Math.max(0, turnDeadline - Date.now());
+  var secs = Math.ceil(left / 1000);
+  var mine = O.turn === mySeat;
+  ['me','top','left','right'].forEach(function(pos){
+    var el = document.getElementById('badge-' + pos); if(!el) return;
+    var num = el.querySelector('.tb-num'); if(num) num.textContent = secs;
+    el.classList.toggle('mine', mine);
+    el.classList.toggle('low', secs <= 5);
+  });
+  if(left <= 0 && turnTimerInt){ clearInterval(turnTimerInt); turnTimerInt = null; }
+}
+function updateTurnTimer(m){
+  if(!m || m.phase !== 'playing' || typeof m.turnEndsIn !== 'number' || !m.turnTime){ stopTurnTimer(); return; }
+  turnDeadline = Date.now() + m.turnEndsIn;
+  document.getElementById('stage').classList.add('tt-on');
+  paintTurnTimer();
+  if(turnTimerInt) clearInterval(turnTimerInt);
+  turnTimerInt = setInterval(paintTurnTimer, 200);
+}
+
+/* ---------- الخروج من الغرفة ---------- */
+function leaveOnlineRoom(){
+  stopReconnect();
+  stopTurnTimer();
+  closeRoomsList();
+  clearRoomTheme();               /* ثيمي المحفوظ يرجع زي ما كان */
+  try{ wsSend({t:'leave'}); }catch(e){}
+  wsIntentionalClose = true;
+  if(ws){ try{ ws.close(); }catch(e){} ws = null; }
+  lsDel('shallah_room');
+  roomCode = ''; roomToken = ''; mySeat = -1; roomHost = -1;
+  O = null; lobbyData = null;
+  onlinePhase = 'idle'; gameMode = 'local';
+  lastEventKey = ''; shownSummaryKey = ''; lastOnlinePhase = null; onlineCycleSeen = 0;
+  hide('onlineEndScreen');
+}
+
+/* ---------- رسائل السيرفر ---------- */
+function onlineOnMessage(m){
+  if(m.t === 'rooms'){
+    if(roomsOpen) renderRoomsList(m.rooms || []);
+  } else if(m.t === 'joined'){
+    closeRoomsList();
+    roomCode = m.code; mySeat = m.seat; roomToken = m.token;
+    if(m.size) roomSize = m.size;
+    lsSet('shallah_room', JSON.stringify({code:roomCode, token:roomToken}));
+    onlinePhase = 'lobby';
+    skipNextEvent = true;
+    if(reconnecting) stopReconnect();
+    setOnlineStatus('');
+    show('startScreen');
+    showLobbyView();
+  } else if(m.t === 'lobby'){
+    stopTurnTimer();
+    if(typeof m.host === 'number') roomHost = m.host;
+    syncRoomTheme(m.theme);
+    if(onlinePhase === 'lobby' || onlinePhase === 'connecting') renderLobby(m);
+    lastOnlinePhase = 'lobby';
+  } else if(m.t === 'state'){
+    closeRoomsList();
+    O = m;
+    if(typeof m.host === 'number') roomHost = m.host;
+    syncRoomTheme(m.theme);
+    updateTurnTimer(m);
+    gameMode = 'online';
+    G = null;                                   /* اللعب المحلي واقف ورانا */
+    if(m.phase === 'lobby'){ onlinePhase = 'lobby'; renderLobbyFromState(m); lastOnlinePhase = 'lobby'; return; }
+    onlinePhase = 'playing';
+    if(reconnecting) stopReconnect();
+    hide('startScreen');
+    /* انتقال لمرحلة لعب جديدة → صفّر مفاتيح المنع عشان ملخص/أحداث الماتش الجديد تبان */
+    if(lastOnlinePhase === 'cycleOver' || lastOnlinePhase === 'matchOver'){ shownSummaryKey = ''; lastEventKey = ''; skipNextEvent = true; }
+    renderOnline();
+    handleOnlineEvent(m);
+    if(m.phase === 'cycleOver' || m.phase === 'matchOver') showOnlineSummary(m);
+    else hide('onlineEndScreen');
+    /* مشهد الخلط: دورة جديدة وصلت من اللوبي أو بعد نهاية دورة/ماتش */
+    if(m.phase === 'playing' && m.cycle && m.cycle !== onlineCycleSeen &&
+       (lastOnlinePhase === 'lobby' || lastOnlinePhase === 'cycleOver' || lastOnlinePhase === 'matchOver')){
+      onlineCycleSeen = m.cycle;
+      playShuffleScene(null);
+    } else if(m.phase === 'playing' && m.cycle) onlineCycleSeen = m.cycle;
+    lastOnlinePhase = m.phase;
+  } else if(m.t === 'error'){
+    var txt = m.error || 'حصل خطأ من السيرفر';
+    setOnlineStatus('');
+    if(reconnecting && (m.code === 'no-room' || m.code === 'no-seat')){
+      stopReconnect();
+      leaveOnlineRoom();
+      show('startScreen'); showOnlineSetup();
+      setOnlineErr('الغرفة دي خلصت — اعمل غرفة جديدة');
+      return;
+    }
+    if(!roomCode && onlinePhase === 'connecting') onlinePhase = 'idle';
+    if(roomsOpen) setRoomsErr(txt);
+    else if(onlinePhase === 'playing') say(txt);
+    else if(uiView === 'lobby') setLobbyErr(txt);
+    else setOnlineErr(txt);
+  }
+}
+
+/* ---------- اللوبي ---------- */
+function renderLobby(m){
+  lobbyData = m;
+  if(m.code) roomCode = m.code;
+  if(typeof m.host === 'number') roomHost = m.host;
+  if(m.size) roomSize = m.size;
+  show('startScreen');
+  showLobbyView();
+  setLobbyErr('');
+  if(typeof m.listed === 'boolean'){
+    document.getElementById('lobbyListed').textContent = m.listed
+      ? 'غرفة عامة — ظاهرة في قائمة «الغرف العامة» لأي حد'
+      : 'غرفة خاصة — الدخول بالكود بس';
+  }
+  if(typeof m.turnTime === 'number' && m.turnTime > 0){
+    document.getElementById('lobbyTurnTime').textContent = 'وقت الدور: ' + (m.turnTime === 60 ? 'دقيقة' : m.turnTime + ' ثانية');
+  } else document.getElementById('lobbyTurnTime').textContent = '';
+  var joinedCount = 0;
+  var list = document.getElementById('lobbySeats'); list.innerHTML = '';
+  for(var i=0; i<roomSize; i++){
+    var s = (m.seats && m.seats[i]) ? m.seats[i] : null;
+    var row = document.createElement('div');
+    if(s && s.name){
+      joinedCount++;
+      row.className = 'lobby-seat';
+      var nm = document.createElement('span');
+      nm.textContent = s.name + (s.connected === false ? ' (الاتصال قطع)' : '');
+      row.appendChild(nm);
+      if(s.bot){
+        var bb = document.createElement('span');
+        bb.className = 'bot-badge'; bb.textContent = '🤖 كمبيوتر';
+        row.appendChild(bb);
+      }
+      if(i === mySeat){
+        var mb = document.createElement('span');
+        mb.className = 'me-badge'; mb.textContent = 'أنت';
+        row.appendChild(mb);
+      }
+      if(i === roomHost){
+        var hb = document.createElement('span');
+        hb.className = 'host-badge'; hb.textContent = 'صاحب الغرفة';
+        row.appendChild(hb);
+      }
+    } else {
+      row.className = 'lobby-seat empty';
+      row.textContent = 'مستني لاعب…';
+    }
+    list.appendChild(row);
+  }
+  var isHost = mySeat === roomHost;
+  var startBtn = document.getElementById('lobbyStartBtn');
+  if(isHost){
+    startBtn.style.display = '';
+    startBtn.disabled = !m.canStart;
+    startBtn.textContent = m.canStart ? 'ابدأ اللعب' : 'مستني اللاعبين يكملوا…';
+  } else startBtn.style.display = 'none';
+  /* تكملة بالكمبيوتر: اختيار المستوى ظاهر في اللوبي، والزرار بيظهر لما
+     الغرفة ناقصة وفيها ≥٢ بشر — المستوى ده هو بتاع البوتات واللعب التلقائي */
+  document.getElementById('botControls').style.display = isHost ? '' : 'none';
+  if(isHost){
+    var lvl = m.botDifficulty || createBotDiff || 'medium';
+    createBotDiff = lvl;
+    document.getElementById('botDiffSeg').querySelectorAll('.choice').forEach(function(b){
+      b.classList.toggle('selected', b.getAttribute('data-level') === lvl);
+    });
+    var humans = (typeof m.humans === 'number') ? m.humans : joinedCount;
+    document.getElementById('lobbyBotsBtn').style.display = (joinedCount < roomSize && humans >= 2) ? '' : 'none';
+  }
+}
+/* حالة «لوبي» جاية في رسالة state (رجوع بدري) — نحوّلها لشكل اللوبي */
+function renderLobbyFromState(m){
+  renderLobby({
+    code: m.code, size: m.size, target: m.target, host: m.host, theme: m.theme, turnTime: m.turnTime,
+    seats: (m.seats || []).map(function(s){ return {name:s.name, connected:s.connected, bot:false}; }),
+    canStart: (m.seats || []).every(function(s){ return !!s.name; })
+  });
+}
+segWire('onlineCountSeg', 'n', function(v){ onlineSize = v; });
+segWire('onlineTargetSeg', 't', function(v){ onlineTarget = v; });
+segWire('turnTimeSeg', 's', function(v){ onlineTurnTime = v; });
+document.getElementById('listedSeg').addEventListener('click', function(e){
+  var b = e.target.closest('.choice'); if(!b) return;
+  onlineListed = b.dataset.v === '1';
+  this.querySelectorAll('.choice').forEach(function(x){ x.classList.toggle('selected', x===b); });
+});
+document.getElementById('createRoomBtn').addEventListener('click', function(){
+  if(onlinePhase === 'connecting') return;
+  var name = getOnlineName();
+  if(!name){ setOnlineErr('اكتب اسمك الأول'); return; }
+  setOnlineErr(''); setOnlineStatus('بيتصل بالسيرفر…');
+  onlinePhase = 'connecting';
+  onlineConnect({t:'create', name:name, size:onlineSize, target:onlineTarget, listed:onlineListed,
+    theme:roomThemePick(), turnSeconds:onlineTurnTime, botDifficulty:createBotDiff});
+});
+document.getElementById('joinRoomBtn').addEventListener('click', function(){
+  if(onlinePhase === 'connecting') return;
+  var name = getOnlineName();
+  if(!name){ setOnlineErr('اكتب اسمك الأول'); return; }
+  var code = document.getElementById('joinCode').value.trim().toUpperCase();
+  if(code.length !== 4){ setOnlineErr('الكود ٤ حروف — اكتبه زي ما وصلك بالظبط'); return; }
+  setOnlineErr(''); setOnlineStatus('بيتصل بالسيرفر…');
+  onlinePhase = 'connecting';
+  onlineConnect({t:'join', code:code, name:name});
+});
+document.getElementById('joinCode').addEventListener('input', function(){ this.value = this.value.toUpperCase(); });
+document.getElementById('copyCodeBtn').addEventListener('click', function(){
+  var note = document.getElementById('copyNote');
+  function done(){ note.textContent = 'اتنسخ الكود ✓ ابعته لصحابك'; }
+  function fallback(){
+    var ta = document.createElement('textarea');
+    ta.value = roomCode;
+    document.body.appendChild(ta);
+    ta.select();
+    try{ document.execCommand('copy'); done(); }
+    catch(e){ note.textContent = 'الكود هو: ' + roomCode; }
+    ta.remove();
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(roomCode).then(done, fallback);
+  else fallback();
+});
+document.getElementById('lobbyStartBtn').addEventListener('click', function(){ wsSend({t:'start'}); });
+document.getElementById('lobbyBotsBtn').addEventListener('click', function(){ wsSend({t:'start', bots:true}); });
+document.getElementById('botDiffSeg').querySelectorAll('.choice').forEach(function(b){
+  b.addEventListener('click', function(){
+    document.getElementById('botDiffSeg').querySelectorAll('.choice').forEach(function(x){ x.classList.remove('selected'); });
+    b.classList.add('selected');
+    createBotDiff = b.getAttribute('data-level');
+    wsSend({t:'botDifficulty', level:createBotDiff});
+  });
+});
+document.getElementById('lobbyLeaveBtn').addEventListener('click', function(){
+  leaveOnlineRoom();
+  show('startScreen');
+  showStartHome();
+});
+
+/* ---------- الغرف العامة ---------- */
+function requestRoomList(){
+  if(!roomsOpen) return;
+  if(ws && ws.readyState === 1) wsSend({t:'list'});
+  else if(ws && ws.readyState === 0){ /* لسه بيتصل — المحاولة الجاية هتبعت */ }
+  else onlineConnect({t:'list'}, {status:false, timeoutMs:60000, onFail:function(){ if(roomsOpen) setRoomsErr('مش قادر أوصل للسيرفر — دوس تحديث وجرّب تاني'); }});
+}
+function openRoomsList(){
+  roomsOpen = true;
+  setRoomsErr('');
+  document.getElementById('roomsStatus').textContent = 'بنحمّل الغرف…';
+  showRoomsView();
+  requestRoomList();
+  if(roomsTimer) clearInterval(roomsTimer);
+  roomsTimer = setInterval(requestRoomList, 4000);
+}
+function closeRoomsList(){
+  roomsOpen = false;
+  if(roomsTimer){ clearInterval(roomsTimer); roomsTimer = null; }
+}
+function renderRoomsList(rooms){
+  var list = document.getElementById('roomsList'); list.innerHTML = '';
+  var status = document.getElementById('roomsStatus');
+  if(!rooms.length){
+    status.textContent = 'مفيش غرف عامة مفتوحة دلوقتي — اعمل انت غرفة وهتظهر هنا لأي حد';
+    return;
+  }
+  status.textContent = '';
+  rooms.forEach(function(r){
+    var row = document.createElement('div');
+    row.className = 'lobby-seat';
+    var nm = document.createElement('span');
+    nm.textContent = 'غرفة ' + (r.host || '…') + ' — ' + (r.joined || 0) + '/' + (r.size || 0) + ' · الهدف ' + (r.target || 101);
+    row.appendChild(nm);
+    var jb = document.createElement('button');
+    jb.type = 'button';
+    jb.className = 'btn primary join-btn';
+    jb.textContent = 'ادخل';
+    jb.addEventListener('click', function(){ joinListedRoom(r.code); });
+    row.appendChild(jb);
+    list.appendChild(row);
+  });
+}
+function joinListedRoom(code){
+  var name = getOnlineName();
+  if(!name){ setRoomsErr('اكتب اسمك الأول — ارجع لشاشة الأونلاين واكتبه فوق'); return; }
+  setRoomsErr('');
+  if(ws && ws.readyState === 1) wsSend({t:'join', code:code, name:name});
+  else { onlinePhase = 'connecting'; onlineConnect({t:'join', code:code, name:name}); }
+}
+document.getElementById('openRoomsBtn').addEventListener('click', openRoomsList);
+document.getElementById('roomsBackBtn').addEventListener('click', function(){ closeRoomsList(); showOnlineSetup(); });
+document.getElementById('roomsRefreshBtn').addEventListener('click', function(){
+  document.getElementById('roomsStatus').textContent = 'بنحدّث…';
+  requestRoomList();
+});
+
+/* ---------- الترابيزة الأونلاين: نفس الترابيزة، الحالة من السيرفر ----------
+   المقاعد نسبية للمشاهد: أنا دايماً تحت، والباقي بترتيب اللعب بعدي.
+   زوجي: اللي بعدي فوق. ٣: اللي بعدي فوق واللي بعده شمال.
+   ٤: اللي بعدي شمال، اللي بعده فوق، اللي بعده يمين. */
+function relSeat(abs){
+  if(abs === mySeat) return 'me';
+  var off = (abs - mySeat + roomSize) % roomSize;
+  if(roomSize === 2) return 'top';
+  if(roomSize === 3) return off === 1 ? 'top' : 'left';
+  return off === 1 ? 'left' : (off === 2 ? 'top' : 'right');
+}
+function absFromPos(pos){
+  for(var a=0; a<roomSize; a++) if(relSeat(a) === pos) return a;
+  return -1;
+}
+function dispName(abs){
+  if(!O || !O.players[abs]) return '';
+  return abs === mySeat ? 'إنت' : O.players[abs].name;
+}
+var RANK_NUM = {};
+(function(){ ['A','2','3','4','5','6','7','8','9','10','J','Q','K'].forEach(function(k, i){ RANK_NUM[k] = i + 1; }); })();
+function srvCard(c){ return {rank: RANK_NUM[c.rank] || Number(c.rank) || 1, suit: c.suit, id: c.id, sid: c.id}; }
+function srvSetLbl(set){
+  return 'شلّة ' + rankLbl(RANK_NUM[set.rank] || 1) + ' (' + set.cards.map(function(c){ return cardLbl(srvCard(c)); }).join(' ') + ')';
+}
+function fillCollOnline(id, top, count){
+  var el = document.getElementById(id);
+  el.innerHTML = '';
+  el.classList.add('slot');
+  if(!top || !count){ el.classList.add('empty'); return; }
+  el.classList.remove('empty');
+  el.appendChild(cardEl(srvCard(top)));
+  var c = document.createElement('span'); c.className = 'cnt'; c.textContent = count; el.appendChild(c);
+}
+function renderOnline(){
+  if(!O || !O.players) return;
+  roomSize = O.players.length || roomSize;
+  var n = roomSize;
+  var stageEl = document.getElementById('stage');
+  var tt = stageEl.classList.contains('tt-on');       /* حافظ على tt-on — متمسحوش */
+  stageEl.className = 'stage p' + n;
+  if(tt) stageEl.classList.add('tt-on');
+  document.getElementById('deckCount').textContent = O.deckCount || 0;
+  document.getElementById('targetLbl').textContent = O.target || '';
+  document.getElementById('cycleLbl').textContent = O.cycle || 1;
+  var lc = document.getElementById('lastCapPill');
+  if(typeof O.lastCapturer === 'number' && O.lastCapturer >= 0){
+    lc.style.display = '';
+    document.getElementById('lastCapName').textContent = dispName(O.lastCapturer);
+  } else lc.style.display = 'none';
+  document.getElementById('seat-left').style.display = n >= 3 ? '' : 'none';
+  document.getElementById('seat-right').style.display = n >= 4 ? '' : 'none';
+  document.getElementById('hand-left').style.display = n >= 3 ? '' : 'none';
+  document.getElementById('hand-right').style.display = n >= 4 ? '' : 'none';
+  document.getElementById('gblock-left').style.display = n >= 3 ? '' : 'none';
+  document.getElementById('gblock-right').style.display = n >= 4 ? '' : 'none';
+  var myTurn = O.phase === 'playing' && O.turn === mySeat;
+  for(var abs=0; abs<n; abs++){
+    var p = O.players[abs], pos = relSeat(abs);
+    document.getElementById('seat-' + pos).classList.toggle('active', O.phase === 'playing' && O.turn === abs);
+    var nm = document.getElementById('name-' + pos);
+    if(nm) nm.textContent = p.name + (p.bot ? ' 🤖' : '') + (p.connected === false ? ' (قطع الاتصال)' : '');
+    var av = document.getElementById('avatar-' + pos);
+    if(av) av.textContent = p.name ? p.name.charAt(0) : '؟';
+    document.getElementById('score-' + pos).textContent = (p.total || 0) + (p.bankedPts || 0) + (p.collCount || 0);
+    var handEl = document.getElementById('hand-' + pos);
+    handEl.innerHTML = '';
+    if(abs === mySeat){
+      var sorted = (O.yourHand || []).map(srvCard).sort(function(a, b){ return a.rank - b.rank || a.suit - b.suit; });
+      sorted.forEach(function(k){
+        var el = cardEl(k, {cls: myTurn ? 'playable' : ''});
+        el.setAttribute('role', 'button');
+        el.setAttribute('aria-label', 'العب ' + rankLbl(k.rank) + SUITS[k.suit]);
+        if(myTurn){
+          el.addEventListener('click', (function(sid){
+            return function(){ if(O && O.phase === 'playing' && O.turn === mySeat) wsSend({t:'play', cardId:sid}); };
+          })(k.sid));
+        }
+        handEl.appendChild(el);
+      });
+    } else if(pos === 'top'){
+      for(var b=0; b<(p.handCount || 0); b++) handEl.appendChild(backEl());
+    } else {
+      for(var b2=0; b2<(p.handCount || 0); b2++){ var mm = document.createElement('span'); mm.className = 'mini-back'; handEl.appendChild(mm); }
+    }
+    fillSlot('ground-' + pos, (O.grounds && O.grounds[abs] ? O.grounds[abs].map(srvCard) : []), '', false);
+    fillCollOnline('coll-' + pos, p.collTop, p.collCount);
+    var box = document.getElementById('shallas-' + pos);
+    box.innerHTML = (p.shallas && p.shallas.length)
+      ? p.shallas.map(function(set){
+          return '<span class="shalla-chip" title="' + escHtml(set.cards.map(function(c){ return cardLbl(srvCard(c)); }).join(' ')) + '">شلّة ' + escHtml(set.rank) + ' · ' + set.pts + '</span>';
+        }).join('')
+      : '<span class="shalla-none">لا شلّة بعد</span>';
+  }
+  document.getElementById('turnline').textContent =
+    O.phase === 'playing' ? (myTurn ? 'دورك — دوس على كارت عشان تلعبه' : 'دور ' + dispName(O.turn) + '…')
+    : O.phase === 'cycleOver' ? 'انتهت الدورة ' + (O.cycle || '')
+    : O.phase === 'matchOver' ? 'انتهت المباراة' : '';
+}
+/* آخر لعبة: سطر الحالة + احتفال الشلّة بكروتها الأربعة */
+function handleOnlineEvent(m){
+  var le = m.lastEvent;
+  if(!le || !le.card) return;
+  var key = (m.cycle || 0) + '|' + (m.turn || 0) + '|' + le.player + '|' + le.card.id + '|' + le.kind + '|' + (le.captured || 0) + '|' + ((le.shallas && le.shallas.length) || 0);
+  if(key === lastEventKey) return;
+  lastEventKey = key;
+  if(skipNextEvent){ skipNextEvent = false; return; }
+  var who = dispName(le.player);
+  var cn = rankLbl(RANK_NUM[le.card.rank] || 1) + SUITS[le.card.suit];
+  var s;
+  if(le.kind === 'trail'){
+    s = who + ' حط ' + cn + ' على أرضه';
+  } else {
+    var parts = [];
+    if(le.fromGround) parts.push(le.player === mySeat ? 'أكلت من الأرض' : 'أكل من الأرض');
+    if(le.stolen) parts.push(le.player === mySeat ? 'سرقت ' + le.stolen + ' من مجموعة الخصم' : 'سرق ' + le.stolen + ' من مجموعتك');
+    var total = (le.captured || 0) + (le.ownJoined || 0) + 1;
+    s = who + ' لعب ' + cn + ' — ' + (parts.length ? parts.join(' و') : (le.player === mySeat ? 'أكلت' : 'أكل')) + ' (' + total + ' كارت)';
+  }
+  if(le.shallas && le.shallas.length){
+    s += ' — كوّن ' + le.shallas.map(srvSetLbl).join(' و') + '!';
+    flash('🎉 ' + le.shallas.map(srvSetLbl).join('، ') + ' +' + le.shallas.reduce(function(a, x){ return a + x.pts; }, 0));
+  }
+  say(s);
+}
+/* نهاية دورة / مباراة — من cycleSummary بتاعة السيرفر */
+function showOnlineSummary(m){
+  var s = m.cycleSummary;
+  if(!s || !O || !O.players) return;
+  var key = (s.cycle || 0) + '|' + m.phase;
+  if(key === shownSummaryKey) return;
+  shownSummaryKey = key;
+  var matchOver = !!s.matchOver;
+  var rows = '';
+  for(var p=0; p<O.players.length; p++){
+    var sets = (s.shallas && s.shallas[p]) ? s.shallas[p] : [];
+    rows += '<tr><td>' + escHtml(O.players[p].name) + (p === mySeat ? ' (إنت)' : '') + '</td>' +
+      '<td>' + sets.length + (sets.length ? ' (' + sets.map(function(x){ return escHtml(x.rank); }).join('، ') + ')' : '') + '</td>' +
+      '<td class="num">' + (s.cycleScores ? s.cycleScores[p] : 0) + '</td>' +
+      '<td class="num">' + (s.totals ? s.totals[p] : O.players[p].total) + '</td></tr>';
+  }
+  var notes = '';
+  if(s.sweepTo >= 0 && s.sweepCount > 0){
+    notes += '<p class="tc">كروت الأرض اللي فاضلة (' + s.sweepCount + ') راحت لـ' + escHtml(dispName(s.sweepTo)) + ' — آخر واحد أكل</p>';
+  }
+  if(s.sweepShallas && s.sweepShallas.length){
+    notes += '<p class="tc">ومنها اتكوّنت ' + s.sweepShallas.map(srvSetLbl).join(' و') + ' عند ' + escHtml(dispName(s.sweepTo)) + ' بعد ما الكروت دي انضافت لمجموعته</p>';
+  }
+  if(matchOver){
+    if(s.winner === -2) notes += '<p class="tc" style="font-size:15px;">🤝 <span class="gold">تعادل عند القمة!</span> محدش كسب الماتش ده.</p>';
+    else if(s.winner === mySeat) notes += '<p class="tc" style="font-size:15px;">🏆 <span class="gold">كسبت الماتش يا بطل!</span></p>';
+    else if(s.winner >= 0 && O.players[s.winner]) notes += '<p class="tc" style="font-size:15px;">🏆 <span class="gold">' + escHtml(O.players[s.winner].name) + '</span> كسب الماتش.</p>';
+  } else {
+    notes += '<p class="tc">الهدف: <span class="gold">' + O.target + '</span> — لسه محدش وصله، نكمل دورة جديدة.</p>';
+  }
+  document.getElementById('osTitle').textContent = matchOver ? 'نهاية المباراة' : 'نتيجة الدورة ' + (s.cycle || O.cycle || '');
+  document.getElementById('osBody').innerHTML =
+    '<table class="score"><tr><th>اللاعب</th><th>شلّات</th><th>دورة</th><th>المجموع</th></tr>' + rows + '</table>' + notes;
+  document.getElementById('osNextBtn').style.display = matchOver ? 'none' : '';
+  var rb = document.getElementById('osRematchBtn');
+  rb.style.display = matchOver ? '' : 'none';
+  rb.disabled = mySeat !== roomHost;
+  rb.textContent = mySeat === roomHost ? '🔁 ماتش جديد' : '🔁 مستني صاحب الغرفة يبدأ ماتش جديد';
+  show('onlineEndScreen');
+}
+document.getElementById('osNextBtn').addEventListener('click', function(){
+  hide('onlineEndScreen');
+  wsSend({t:'nextCycle'});
+});
+document.getElementById('osRematchBtn').addEventListener('click', function(){
+  if(mySeat !== roomHost) return;
+  hide('onlineEndScreen');
+  wsSend({t:'newMatch'});
+});
+document.getElementById('osLeaveBtn').addEventListener('click', function(){
+  leaveOnlineRoom();
+  show('startScreen');
+  showStartHome();
+});
+/* بصّة المجموعة أونلاين — من lastTake العامة بتاعة السيرفر */
+function openPeekOnline(abs){
+  if(!O || !O.players[abs]) return;
+  var p = O.players[abs];
+  var batch = (p.lastTake || []).map(srvCard);
+  document.getElementById('peekTitle').textContent = 'آخر أكلة — ' + p.name;
+  var box = document.getElementById('peekCards');
+  box.innerHTML = '';
+  if(batch.length){ batch.forEach(function(k){ box.appendChild(cardEl(k)); }); }
+  else box.innerHTML = '<span style="align-self:center; font-weight:800; color:#aebbb2;">لسه مفيش أكلة — المجموعة فاضية</span>';
+  var totalCards = (p.collCount || 0) + (p.shallas ? p.shallas.length * 4 : 0);
+  var meta = 'آخر أكلة: <b>' + batch.length + ' كارت</b> · إجمالي المجموعة: <b>' + totalCards + ' كارت</b>';
+  if(p.shallas && p.shallas.length){
+    meta += '<br>شلّات مكتملة ومحمية: <b>' + p.shallas.length + '</b><br>' +
+      p.shallas.map(function(set){ return srvSetLbl(set) + ' · <b>' + set.pts + ' نقطة</b>' + (set.cycleEnd ? ' (اتكوّنت من كروت نهاية الدورة)' : ''); }).join('<br>');
+  }
+  document.getElementById('peekMeta').innerHTML = meta;
+  show('peekOverlay');
+}
+
+/* رجوع تلقائي عند فتح اللعبة لو في غرفة محفوظة لسه شغالة */
+(function(){
+  var saved = null;
+  try{ saved = JSON.parse(lsGet('shallah_room') || 'null'); }catch(e){}
+  if(saved && saved.code && saved.token){
+    roomCode = saved.code; roomToken = saved.token;
+    reconnecting = true;
+    onlineConnect({t:'rejoin', code:saved.code, token:saved.token}, {timeoutMs:45000, status:false,
+      onFail:function(){ reconnecting = false; roomCode = ''; roomToken = ''; }});
+  }
+})();
+
+/* themes: build pickers + apply the saved (or default) theme on load */
+buildThemeGrids();
+applyThemes();
+</script>
+</body>
+</html>
