@@ -482,6 +482,53 @@
   }
   .sh-cap{font-size:14px; font-weight:900; color:var(--gold-2); text-shadow:0 2px 8px rgba(0,0,0,.75);}
   .sh-hint{font-size:10.5px; color:rgba(255,255,255,.65); font-weight:700; text-shadow:0 1px 4px rgba(0,0,0,.7);}
+  /* ---------- نظام التحديث داخل التطبيق (نفس نظام خسرانة) ---------- */
+  .upd-ver{font-size:14.5px; font-weight:900; color:var(--gold-2); margin:2px 0 4px; text-align:center;}
+  .upd-list{margin:10px 0 4px; padding:0 20px 0 0; text-align:start;
+    font-size:14px; line-height:1.95; color:#e6ecdf; font-weight:700;}
+  .upd-list li::marker{color:var(--gold-2);}
+  .upd-note{font-size:12.5px; color:#9fb0a4; font-weight:600; line-height:1.7; margin:6px 0 0; text-align:center;}
+  .upd-logo{font-family:"Amiri",serif; font-weight:700; font-size:34px; color:var(--gold-2); line-height:1.2; text-align:center;}
+  .upd-screen{
+    position:fixed; inset:0; z-index:150; background:#050607;
+    display:none; align-items:center; justify-content:center;
+  }
+  .upd-screen.show{display:flex;}
+  .upd-screen-inner{text-align:center; padding:24px 22px; width:min(440px, 100%);}
+  .upd-screen .upd-logo{font-size:clamp(44px, 13vw, 64px);}
+  .upd-logo-en{color:var(--gold); font-size:13px; font-weight:700; letter-spacing:.34em; margin-top:2px;}
+  .upd-status{color:#fff; font-weight:800; font-size:19px; margin:26px 0 0; line-height:1.7;}
+  .upd-bar{
+    margin:20px auto 0; height:16px; max-width:340px; border-radius:999px;
+    border:1.5px solid rgba(201,162,39,.65); background:#101408; overflow:hidden; position:relative;
+  }
+  .upd-bar-fill{
+    height:100%; width:0%; border-radius:999px;
+    background:linear-gradient(180deg, #f7e7ae, #d9b64a 55%, #9a7a1e);
+    transition:width .3s ease;
+  }
+  .upd-bar-fill.indet{width:38%; transition:none; animation:updSlide 1.15s ease-in-out infinite alternate;}
+  @keyframes updSlide{from{margin-inline-start:0;} to{margin-inline-start:62%;}}
+  .upd-pct{color:var(--gold-2); font-weight:900; font-size:30px; margin-top:12px; min-height:38px; direction:ltr;}
+  .upd-newver{color:#9fb0a4; font-weight:700; font-size:14.5px; margin-top:2px;}
+  .upd-perm{margin-top:22px;}
+  .upd-perm p{color:#ffd9a8; font-weight:800; font-size:16.5px; line-height:1.9; margin:0 0 14px;}
+  .upd-err{margin-top:22px;}
+  .upd-err p{color:#ff9d8a; font-weight:800; font-size:16.5px; line-height:1.9; margin:0 0 14px;}
+  .upd-err .btn{margin-top:10px;}
+  .upd-err .upd-diag{
+    color:#8fa294; font-weight:600; font-size:12.5px; line-height:1.7;
+    margin:-6px 0 14px; word-break:break-word;
+    user-select:text; -webkit-user-select:text;
+  }
+  .upd-done-title{color:#fff; font-weight:900; font-size:27px; margin:24px 0 0;}
+  .upd-done-ver{font-size:16px; font-weight:900; color:var(--gold-2); margin:6px 0 0;}
+  .upd-done-list{
+    margin:16px auto 4px; max-width:340px; padding:0 20px 0 0; text-align:start;
+    font-size:14.5px; line-height:1.95; color:#e6ecdf; font-weight:700;
+  }
+  .upd-done-list li::marker{color:var(--gold-2);}
+  .upd-screen .btn{margin-top:22px; min-width:170px;}
   @media (max-height:700px){
     .avatar{width:42px; height:42px; font-size:15px;}
     #seat-left .avatar, #seat-right .avatar{width:36px; height:36px; font-size:13px;}
@@ -816,6 +863,10 @@
       <p>• التوزيع: لاعبان ٦ كروت، ٣ لاعبين ٥ (وفي أول دورة بس بيتحط كارت مكشوف زيادة في أرض آخر لاعب في ترتيب البداية)، ٤ لاعبين ٤ — وبعدها توزيعات من ٤ كروت لحد ما الدِك يخلص.</p>
       <p>• آخر الدورة: كل كارت مفرد = نقطة، والجاك المفرد = <span class="gold">3 نقط</span> (A وQ وK المفردين بنقطة واحدة). كروت الأرض اللي فاضلة بتروح لآخر لاعب أكل في الدورة. اللي يوصل للهدف الأول بأعلى رصيد بيكسب.</p>
       <div id="logbox" style="display:none"></div>
+      <div class="start-sec">التحديثات</div>
+      <button class="btn" id="setUpdateBtn" type="button">🔄 التحقق من التحديثات</button>
+      <p class="online-status" id="setUpdateHint">دوس «التحقق من التحديثات» عشان تشوف لو في إصدار أجدد من 1</p>
+      <p class="online-status" id="setAboutVer">الإصدار 1</p>
       <button class="btn primary" id="resumeBtn">كمّل لعب</button>
       <button class="btn" id="newGameBtn">لعبة جديدة</button>
       <button class="btn" id="backMenuBtn">العودة للقائمة الرئيسية</button>
@@ -860,6 +911,71 @@
       <button class="btn primary" id="osNextBtn">ابدأ الدورة اللي بعدها</button>
       <button class="btn primary" id="osRematchBtn" style="display:none">🔁 ماتش جديد</button>
       <button class="btn" id="osLeaveBtn">خروج من الغرفة</button>
+    </div>
+  </div>
+
+  <!-- تحديث متاح: بتظهر من فاحص التحديثات لما version.json يقول في إصدار أجدد من APP_VERSION -->
+  <div class="overlay" id="updateOverlay" style="z-index:98">
+    <div class="sheet">
+      <div class="upd-logo">شلّح</div>
+      <h2 id="updTitle">يوجد تحديث جديد 🎉</h2>
+      <p class="upd-ver" id="updVer">الإصدار الجديد: —</p>
+      <p class="upd-ver" id="updSize" hidden></p>
+      <p style="font-weight:800;margin:6px 0 0;text-align:center">إيه الجديد في التحديث ده؟</p>
+      <ul class="upd-list" id="updList"></ul>
+      <button class="btn primary" id="updDownloadBtn" type="button">حدّث الآن</button>
+      <button class="btn" id="updLaterBtn" type="button">لاحقاً</button>
+      <p class="upd-note">لو اخترت «لاحقاً» مش هنزعجك بنفس التحديث تاني — وتقدر توصله في أي وقت من القائمة ☰ ← «التحقق من التحديثات».</p>
+    </div>
+  </div>
+
+  <!-- نتيجة التحقق اليدوي: أنت على أحدث إصدار -->
+  <div class="overlay" id="updOkOverlay" style="z-index:98">
+    <div class="sheet">
+      <div class="upd-logo">شلّح</div>
+      <h2 id="updOkTitle">أنت على أحدث إصدار ✓</h2>
+      <p class="upd-ver" id="updOkVer">إصدارك الحالي: 1</p>
+      <p style="font-weight:700;line-height:1.8;margin:4px 0 2px;text-align:center">مفيش تحديثات جديدة دلوقتي — اللعبة عندك آخر نسخة.</p>
+      <button class="btn primary" id="updOkBtn" type="button">تمام</button>
+    </div>
+  </div>
+
+  <!-- تقدم تحميل التحديث: شاشة كاملة بتسأل AndroidBridge.getUpdateProgress() -->
+  <div class="upd-screen" id="updProgressScreen" role="alertdialog" aria-modal="true" aria-labelledby="updProgStatus">
+    <div class="upd-screen-inner">
+      <div class="upd-logo">شلّح</div>
+      <div class="upd-logo-en">SHALLAH</div>
+      <p class="upd-status" id="updProgStatus">جاري تحميل التحديث…</p>
+      <div class="upd-bar"><div class="upd-bar-fill indet" id="updProgFill"></div></div>
+      <div class="upd-pct" id="updProgPct"></div>
+      <p class="upd-newver" id="updProgVer">الإصدار الجديد: —</p>
+      <p class="upd-newver" id="updProgSize" hidden></p>
+      <div class="upd-perm" id="updProgPerm" hidden>
+        <p>فعّل السماح بالتثبيت من الصفحة اللي اتفتحت وارجع هنا — التحديث هيكمّل لوحده، أو دوس الزرار اللي تحت</p>
+        <button class="btn primary" id="updProgResumeBtn" type="button">فعّلت السماح — كمّل التحديث</button>
+        <button class="btn" id="updProgHomeBtn" type="button">الرجوع للرئيسية</button>
+      </div>
+      <div id="updInstallBtnWrap" hidden>
+        <button class="btn primary" id="updInstallBtn" type="button">فتح التثبيت</button>
+      </div>
+      <div class="upd-err" id="updProgError" hidden>
+        <p id="updProgErrorTxt">حصلت مشكلة واحنا بنبدأ تحميل التحديث.</p>
+        <p class="upd-diag" id="updProgDiag" dir="ltr" hidden></p>
+        <button class="btn primary" id="updProgRetryBtn" type="button">حاول تاني</button>
+        <button class="btn" id="updProgErrHomeBtn" type="button">الرجوع للرئيسية</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- «تم التحديث»: ترحيب مرة واحدة في أول تشغيل لإصدار أجدد (shallah_last_version < APP_VERSION) -->
+  <div class="upd-screen" id="updatedScreen" style="z-index:149" role="alertdialog" aria-modal="true" aria-labelledby="updatedTitle">
+    <div class="upd-screen-inner">
+      <div class="upd-logo">شلّح</div>
+      <div class="upd-logo-en">SHALLAH</div>
+      <h2 class="upd-done-title" id="updatedTitle">تم التحديث بنجاح 🎉</h2>
+      <p class="upd-done-ver" id="updatedVer">الإصدار الجديد: —</p>
+      <ul class="upd-done-list" id="updatedList"></ul>
+      <button class="btn primary" id="updatedStartBtn" type="button">ابدأ</button>
     </div>
   </div>
 </div>
@@ -2287,6 +2403,556 @@ function openPeekOnline(abs){
       onFail:function(){ reconnecting = false; roomCode = ''; roomToken = ''; }});
   }
 })();
+
+/* === UPDATE SYSTEM START === */
+/* ================= فاحص التحديثات — نفس نظام خسرانة بالحرف =================
+   APP_VERSION هو رقم إصدار البيلد دي — بيزيد مع كل نشر، وبيطابق سطر
+   «الإصدار» في قائمة ☰. مرة واحدة مع كل تشغيل اللعبة بتجيب version.json
+   من الموقع اللايف (من غير كاش + query لكسر الكاش، ومهلة ٨ ثواني). أي
+   فشل — مفيش نت، 404، JSON بايظ — بيعدّي في صمت تام: الفاحص عمره ما
+   بيكسر اللعبة ولا بيعرض خطأ في الفحص التلقائي. لو الملف قال في إصدار
+   أجدد، إشعار عربي بيوري الجديد (notes/changelog من الملف) مع «حدّث الآن»
+   / «لاحقاً». «لاحقاً» بتتحفظ في localStorage (shallah_update_dismissed)
+   فالإشعار التلقائي مبيتكررش لنفس الإصدار؛ والفحص اليدوي من القائمة
+   بيعرضه دايماً. التحميل: لو التطبيق معرّض الجسر الأصلي
+   (window.AndroidBridge.downloadAndInstall) الزرار بيديله apk_url
+   والتطبيق بيحمّل الـAPK بنفسه ويفتح التثبيت، وشاشة تقدم كاملة بتسأل
+   AndroidBridge.getUpdateProgress()؛ ومن غير جسر (متصفح/Pages) الزرار
+   بيفتح apk_url في تاب جديدة. مفيش إعادة تحميل للصفحة في مسار التحديث
+   كله: أي فشل بيقع على حالة خطأ شاشة التقدم بزر «حاول تاني» وسطر
+   تشخيص «diag:» صغير قابل للنسخ بيقول السبب المحدد — مفيش استثناء
+   بيضيع في صمت أبداً. */
+var APP_VERSION = 1;
+/* كل نصوص «الإصدار الحالي» الظاهرة بتتقري من APP_VERSION هنا (مش
+   مكتوبة ثابتة في الصفحة)، فرفع الرقم فوق عمره ما يسيب رقم قديم وراه. */
+(function(){
+  var about = document.getElementById("setAboutVer");
+  if (about) about.textContent = "الإصدار " + APP_VERSION;
+  var hint = document.getElementById("setUpdateHint");
+  if (hint) hint.textContent = "دوس «التحقق من التحديثات» عشان تشوف لو في إصدار أجدد من " + APP_VERSION;
+  var okVer = document.getElementById("updOkVer");
+  if (okVer) okVer.textContent = "إصدارك الحالي: " + APP_VERSION;
+})();
+var UPDATE_INFO_URL = "https://ekaa2010.github.io/shalla/version.json";
+var updInfo = null;        // آخر {version, changelog, apk_url} أجدد من APP_VERSION
+var updAutoDone = false;   // الفحص التلقائي بيحصل مرة واحدة مع كل تشغيل
+var updLastDiag = "";      // آخر سبب تشخيصي اتسجل (نسخة على window.__shallahUpdateDiag)
+/* تسجيل سبب تشخيصي: بيتحفظ وبيتعرض على window.__shallahUpdateDiag
+   وبيتطبع في الكونسول — عشان أي version.json بايظ يبقى له سبب مكتوب
+   بدل ما الفحص يموت في صمت (درس بَج خسرانة v48). */
+function updRecordDiag(s){
+  updLastDiag = s;
+  window.__shallahUpdateDiag = s;
+  try { console.warn("[shallah update] " + s); } catch(e){}
+}
+/* التحديث بيتعرض بس لو معاه رابط تحميل شغال: apk_url لازم يبقى رابط
+   https مطلق. أي حاجة غير كده (ناقص، فاضي، http، نسبي، بايظ) بتتنرمل
+   لـ"" في updFetchInfo، و updRunCheck بيعامل الجلب ده كـ«مفيش تحديث» —
+   فملف version.json بايظ عمره ما ينتج إشعار تحديث تحميله بيقف عند
+   «مش قادرين نبدأ» من غير رابط شغال وراه. */
+function updValidApkUrl(u){
+  if (typeof u !== "string" || !u) return false;
+  try {
+    var parsed = new URL(u);
+    return parsed.protocol === "https:" && !!parsed.hostname;
+  } catch(e){ return false; }
+}
+/* نص الاستثناء بأحسن ما نقدر — لسطر التشخيص. */
+function updErrMsg(e){
+  try {
+    if (e && typeof e.message === "string" && e.message) return e.message;
+    var s = String(e);
+    return s || "unknown error";
+  } catch(e2){ return "unknown error"; }
+}
+function updFetchInfo(){
+  return new Promise(function(resolve){
+    var ctrl = null, timer = null;
+    try {
+      if (typeof AbortController !== "undefined"){
+        ctrl = new AbortController();
+        timer = setTimeout(function(){ try { ctrl.abort(); } catch(e){} }, 8000);
+      }
+    } catch(e){}
+    var opts = { cache: "no-store" };
+    if (ctrl) opts.signal = ctrl.signal;
+    fetch(UPDATE_INFO_URL + "?t=" + Date.now(), opts).then(function(r){
+      if (timer) clearTimeout(timer);
+      if (!(r && r.ok)){
+        updRecordDiag("diag: version.json fetch returned HTTP " + (r ? r.status : "no response") + " — treated as no update");
+        return null;
+      }
+      return r.json();
+    }).then(function(d){
+      if (!d) { resolve(null); return; }
+      if (typeof d.version !== "number" || !isFinite(d.version)){
+        updRecordDiag("diag: version.json has no numeric version — treated as no update");
+        resolve(null); return;
+      }
+      var lines = [];
+      if (Array.isArray(d.changelog)){
+        d.changelog.forEach(function(x){ if (typeof x === "string" && x.trim()) lines.push(x); });
+      }
+      if (!lines.length && typeof d.notes === "string" && d.notes.trim()) lines.push(d.notes.trim());
+      if (!lines.length && Array.isArray(d.notes)){
+        d.notes.forEach(function(x){ if (typeof x === "string" && x.trim()) lines.push(x); });
+      }
+      var okUrl = updValidApkUrl(d.apk_url);
+      if (d.version > APP_VERSION && !okUrl){
+        updRecordDiag("diag: apk_url missing/invalid in version.json (version " + d.version + ") — update not offered");
+      }
+      resolve({
+        version: d.version,
+        changelog: lines,
+        apk_url: okUrl ? d.apk_url : "",
+        /* إضافات اختيارية ممكن version.json يشيلها: حجم الـAPK المتوقع
+           (بيبان على شاشات التحديث) وبصمته SHA-256 (بتتبعت للجسر V2). */
+        apkBytes: (typeof d.apkBytes === "number" && isFinite(d.apkBytes) && d.apkBytes > 0) ? d.apkBytes : 0,
+        apkSha256: (typeof d.apkSha256 === "string" && d.apkSha256) ? d.apkSha256 : ""
+      });
+    }).catch(function(e){
+      if (timer) clearTimeout(timer);
+      updRecordDiag("diag: version.json fetch failed — " + updErrMsg(e));
+      resolve(null);
+    });
+  });
+}
+/* سطر حجم الـAPK المتوقع («الحجم: 562 KB») — بيبان على إشعار التحديث
+   وشاشة التقدم لما version.json يشيل apkBytes. */
+function updFmtSize(bytes){
+  if (!bytes || typeof bytes !== "number" || !(bytes > 0)) return "";
+  if (bytes >= 1048576){
+    var mb = Math.round((bytes / 1048576) * 10) / 10;
+    return "الحجم: " + mb + " MB";
+  }
+  return "الحجم: " + Math.max(1, Math.round(bytes / 1024)) + " KB";
+}
+function updShowNotice(info){
+  updInfo = info;
+  /* احفظ سطور الجديد للإصدار ده: بعد ما اللاعب يثبّت التحديث، ترحيب
+     «تم التحديث» بيقراهم عشان يليست اللي اتغير في البيلد اللي وصله. */
+  try {
+    localStorage.setItem("shallah_last_changelog", JSON.stringify({ version: info.version, lines: info.changelog }));
+  } catch(e){}
+  document.getElementById("updVer").textContent = "الإصدار الجديد: " + info.version + " — إصدارك الحالي: " + APP_VERSION;
+  var sizeTxt = updFmtSize(info.apkBytes);
+  var sizeEl = document.getElementById("updSize");
+  sizeEl.textContent = sizeTxt;
+  sizeEl.hidden = !sizeTxt;
+  var ul = document.getElementById("updList");
+  ul.innerHTML = "";
+  info.changelog.forEach(function(line){
+    var li = document.createElement("li");
+    li.textContent = line;
+    ul.appendChild(li);
+  });
+  ul.style.display = info.changelog.length ? "" : "none";
+  document.getElementById("updateOverlay").classList.add("show");
+}
+function updHideNotice(){ document.getElementById("updateOverlay").classList.remove("show"); }
+/* manual = true جاي من زرار القائمة: بيبلّغ النتيجة (إشعار التحديث، أو
+   «أنت على أحدث إصدار») وبيتجاهل ذاكرة التجاهل. بيرجع "update" /
+   "current" / "dismissed" / "failed": فشل الجلب (مفيش نت، 404، JSON
+   بايظ، مهلة — updFetchInfo بيرجع null) مش «current»، فإشعار «أحدث
+   إصدار» بييجي بس بعد جلب ناجح، والفشل عمره ما يدّعي إن اللاعب محدّث. */
+function updRunCheck(manual){
+  return updFetchInfo().then(function(info){
+    if (!info) return "failed";
+    if (info.version > APP_VERSION && info.apk_url){
+      if (!manual){
+        var dismissed = 0;
+        try { dismissed = parseInt(localStorage.getItem("shallah_update_dismissed") || "0", 10) || 0; } catch(e){}
+        if (dismissed >= info.version) return "dismissed";
+      }
+      updShowNotice(info);
+      return "update";
+    }
+    if (manual){
+      document.getElementById("updOkVer").textContent = "إصدارك الحالي: " + APP_VERSION + " — وده أحدث إصدار متاح";
+      document.getElementById("updOkOverlay").classList.add("show");
+    }
+    return "current";
+  }).catch(function(){ return "failed"; /* الفاحص عمره ما يعرض خطأ */ });
+}
+document.getElementById("updLaterBtn").addEventListener("click", function(){
+  if (updInfo){
+    try { localStorage.setItem("shallah_update_dismissed", String(updInfo.version)); } catch(e){}
+  }
+  updHideNotice();
+});
+/* «حدّث الآن»: اقفل الإشعار، وبعدين ابدأ التحميل من updStartDownload
+   (شاشة التقدم الأول، نداء جسر واحد، وكل فشل بيبان على الشاشة دي بزر
+   إعادة). مفيش إعادة تحميل صفحة في أي حتة من مسار التحديث: بيلد من
+   غير الجسر الأصلي بيفتح apk_url في تاب جديدة، وأي فشل مالوش طريق
+   بيقع على حالة خطأ شاشة التقدم بسطر تشخيص بيقول السبب المحدد. */
+document.getElementById("updDownloadBtn").addEventListener("click", function(){
+  var info = updInfo;
+  updHideNotice();
+  if (info && info.apk_url && window.AndroidBridge && (typeof window.AndroidBridge.downloadAndInstall === "function" || typeof window.AndroidBridge.downloadAndInstallV2 === "function")){
+    updStartDownload(info);   // بيعرض فشله بنفسه على شاشة التقدم
+    return;
+  }
+  if (info && info.apk_url){
+    var opened = null, openErr = null;
+    try { opened = window.open(info.apk_url, "_blank"); } catch(e){ openErr = e; }
+    if (opened) return;
+    try {
+      location.assign(info.apk_url);   // التاب الجديدة اتمنعت: نفس النافذة تحمل الملف
+      return;
+    } catch(e2){
+      try { updShowProgress({ version: info.version, changelog: [] }); } catch(e3){}
+      updShowProgressError("مش قادرين نبدأ تحميل التحديث دلوقتي — اتأكد من النت وجرّب تاني",
+        "diag: window.open " + (openErr ? ("threw — " + updErrMsg(openErr)) : "returned null") + "; location.assign threw — " + updErrMsg(e2));
+      return;
+    }
+  }
+  /* مفيش طريق شغال خالص: اقع على حالة الخطأ بالسبب المحدد — مش بلع صامت ومش ريلود. */
+  try { updShowProgress(info && info.version ? info : { version: "—", changelog: [] }); } catch(e){}
+  if (!info || !info.apk_url){
+    updShowProgressError("مش قادرين نبدأ تحميل التحديث دلوقتي — اتأكد من النت وجرّب تاني",
+      "diag: apk_url missing/empty in the fetched update info" + (info ? " (version " + info.version + ")" : " (no update info fetched)"));
+  } else {
+    updShowProgressError("مش قادرين نبدأ تحميل التحديث دلوقتي — اتأكد من النت وجرّب تاني",
+      "diag: AndroidBridge/downloadAndInstall missing on this build");
+  }
+});
+document.getElementById("updOkBtn").addEventListener("click", function(){ document.getElementById("updOkOverlay").classList.remove("show"); });
+document.getElementById("updOkOverlay").addEventListener("click", function(e){ if (e.target === this) this.classList.remove("show"); });
+document.getElementById("setUpdateBtn").addEventListener("click", function(){
+  var btn = document.getElementById("setUpdateBtn"), hint = document.getElementById("setUpdateHint");
+  btn.disabled = true;
+  if (hint) hint.textContent = "بنحقق من وجود تحديث…";
+  updRunCheck(true).then(function(result){
+    btn.disabled = false;
+    if (!hint) return;
+    hint.textContent = (result === "failed")
+      ? "تعذر التحقق الآن — اتأكد من النت وجرّب تاني"
+      : "دوس «التحقق من التحديثات» عشان تشوف لو في إصدار أجدد من " + APP_VERSION;
+  });
+});
+/* الفحص التلقائي: مرة واحدة مع كل تشغيل، بعد ما اللعبة تفتح بشوية،
+   فالإشعار يقع على الشاشة الرئيسية مش في نص الفتح. */
+setTimeout(function(){
+  if (updAutoDone) return;
+  updAutoDone = true;
+  updRunCheck(false);
+}, 2600);
+
+/* ================= شاشة تقدم تحميل التحديث =================
+   وانت التطبيق الأصلي بيحمّل الـAPK (downloadAndInstall فوق)، الشاشة دي
+   بتسأل AndroidBridge.getUpdateProgress() كل ~300ms: من 0 لـ100 هي
+   النسبة الحقيقية، و-1 معناها «لسه مبدأش / مش متاح» (الشريط بيبقى
+   متحرك)، وعند 100 الصفحة نفسها بتنادي AndroidBridge.installUpdate()
+   مرة واحدة لفتح المثبّت (ومع زرار «فتح التثبيت» اليدوي بعد 5 ثواني لو
+   الشاشة لسه طالعة)، و-2 معناها أندرويد لسه محتاج إذن «تثبيت تطبيقات
+   غير معروفة» — الجانب الأصلي فتح صفحة الإعدادات بتاعته. لما اللاعب
+   يرجع بعد التفعيل (الصفحة تبقى ظاهرة تاني، أو الجانب الأصلي ينادي
+   window.__shallahPermGranted()) التحديث بيكمّل لوحده. وعلى APK قديم
+   جسره معندوش getUpdateProgress الشاشة بتفضل في حالة «جاري التحميل…»
+   المتحركة ومسار downloadAndInstall القديم شغال زي ما هو — تدهور
+   رشيق، مفيش حاجة بتتكسر. */
+var updProgTimer = null;
+var updDlBusy = false;          // نداء downloadAndInstall شغال لمحاولة حالية — الجسر بيتنادى مرة واحدة بس لكل محاولة
+var updInstallCalled = false;   // installUpdate() بتتنادى مرة واحدة بس لكل تحميل، لما التقدم يوصل 100 أول مرة
+var updInstallBtnTimer = null;  // بيظهر زرار «فتح التثبيت» اليدوي بعد 5 ثواني من الـ100 لو الشاشة لسه طالعة
+var updPermPending = false;     // تحميل اتقطع بحالة إذن -2 ومستني يكمل
+var updResumeTried = false;     // محاولة استئناف تلقائية واحدة لكل رجوع (بتتصفر لما الصفحة تتخفي تاني)
+var updNegSince = 0;            // بداية سلسلة قراءات -1 («لسه مبدأش») الحالية — الحارس بيطلع خطأ بعد ~15 ثانية منها
+function updCallInstall(){
+  try {
+    if (window.AndroidBridge && typeof window.AndroidBridge.installUpdate === "function"){
+      window.AndroidBridge.installUpdate();
+      return true;
+    }
+  } catch(e){}
+  return false;
+}
+function updSetProgress(p){
+  var fill = document.getElementById("updProgFill"), pct = document.getElementById("updProgPct");
+  if (p < 0){
+    fill.classList.add("indet");
+    fill.style.width = "";
+    pct.textContent = "";
+  } else {
+    fill.classList.remove("indet");
+    fill.style.width = p + "%";
+    pct.textContent = p + "٪";
+  }
+}
+function updStopProgress(){
+  if (updProgTimer){ clearInterval(updProgTimer); updProgTimer = null; }
+  if (updInstallBtnTimer){ clearTimeout(updInstallBtnTimer); updInstallBtnTimer = null; }
+  updNegSince = 0;
+}
+function updPollProgress(){
+  var raw = null, has = false;
+  try {
+    if (window.AndroidBridge && typeof window.AndroidBridge.getUpdateProgress === "function"){
+      has = true;
+      raw = window.AndroidBridge.getUpdateProgress();
+    }
+  } catch(e){}
+  if (!has){ updSetProgress(-1); return; }   // APK قديم: مفيش نسبة دقيقة متاحة
+  var p = (typeof raw === "number") ? raw : parseInt(raw, 10);
+  if (typeof p !== "number" || isNaN(p)) p = -1;
+  /* الحارس: -1 معناها «مبدأش». تحميل عمره ما يبدأ كان هيفضل على الشريط
+     المتحرك للأبد: بعد ~15 ثانية -1 متواصلة بنوقف السؤال ونقع على حالة
+     الخطأ — updShowProgressError بيضيف السبب الأصلي (getUpdateError) لو
+     موجود، وسطر التشخيص شايل ملحوظة الحارس دي زائد نص
+     AndroidBridge.getUpdateState() لو الجسر بيقدمه (دفاعي تماماً). أي
+     قيمة حقيقية (0+، -2، 100) بتصفّر السلسلة. */
+  if (p === -1){
+    if (!updNegSince) updNegSince = Date.now();
+    else if (Date.now() - updNegSince >= 15000){
+      var wDiag = "diag: watchdog — getUpdateProgress() stuck at -1 (not started) for 15s";
+      try {
+        if (window.AndroidBridge && typeof window.AndroidBridge.getUpdateState === "function"){
+          var wState = window.AndroidBridge.getUpdateState();
+          if (typeof wState === "string" && wState.trim()) wDiag += " · state: " + wState.trim();
+        }
+      } catch(e){}
+      updShowProgressError("مكملش تحميل التحديث — التحميل مبدأش أصلاً. اتأكد من النت وجرّب تاني", wDiag);
+      return;
+    }
+  } else {
+    updNegSince = 0;
+  }
+  if (p === -2){
+    updStopProgress();
+    updDlBusy = false;
+    updPermPending = true;
+    updResumeTried = false;
+    updSetProgress(-1);
+    document.getElementById("updProgStatus").textContent = "محتاج إذن التثبيت";
+    document.getElementById("updProgPerm").hidden = false;
+    return;
+  }
+  if (p >= 100){
+    updDlBusy = false;
+    updPermPending = false;
+    updSetProgress(100);
+    document.getElementById("updProgStatus").textContent = "اكتمل التحميل — جاري فتح التثبيت…";
+    updStopProgress();
+    if (!updInstallCalled){
+      updInstallCalled = true;
+      if (updCallInstall()){
+        updInstallBtnTimer = setTimeout(function(){
+          updInstallBtnTimer = null;
+          if (document.getElementById("updProgressScreen").classList.contains("show")){
+            document.getElementById("updInstallBtnWrap").hidden = false;
+          }
+        }, 5000);
+      }
+    }
+    return;
+  }
+  updSetProgress(p >= 0 ? p : -1);
+}
+function updShowProgress(info){
+  updPermPending = false;
+  document.getElementById("updProgVer").textContent = "الإصدار الجديد: " + info.version;
+  var progSizeTxt = updFmtSize(info.apkBytes);
+  var progSizeEl = document.getElementById("updProgSize");
+  progSizeEl.textContent = progSizeTxt;
+  progSizeEl.hidden = !progSizeTxt;
+  document.getElementById("updProgStatus").textContent = "جاري تحميل التحديث…";
+  document.getElementById("updProgPerm").hidden = true;
+  document.getElementById("updInstallBtnWrap").hidden = true;
+  document.getElementById("updProgError").hidden = true;
+  updInstallCalled = false;
+  updSetProgress(-1);
+  document.getElementById("updProgressScreen").classList.add("show");
+  updStopProgress();
+  updProgTimer = setInterval(updPollProgress, 300);
+  updPollProgress();
+}
+/* حالة فشل شاشة التقدم: السؤال بيقف، والشريط بيجمد، ورسالة واضحة +
+   «حاول تاني» / «الرجوع للرئيسية» بيحلوا محل واجهة التحميل. هنا بيقع
+   كل تحميل فاشل — مش ريلود للصفحة، ومش إعادة تشغيل صامتة أبداً. */
+function updShowProgressError(msg, diag){
+  updDlBusy = false;
+  updStopProgress();
+  try {
+    document.getElementById("updProgressScreen").classList.add("show");
+    document.getElementById("updProgStatus").textContent = "مكملش تحميل التحديث ⚠️";
+    document.getElementById("updProgPerm").hidden = true;
+    document.getElementById("updInstallBtnWrap").hidden = true;
+    updSetProgress(-1);
+    var errTxt = msg || "حصلت مشكلة واحنا بنحمّل التحديث — اتأكد من النت وجرّب تاني";
+    /* لو التطبيق الأصلي يقدر يقول ليه التحميل فشل (getUpdateError في
+       البيلدات الأجدد)، بيّن السبب الحقيقي ده جوه نص الخطأ بدل ما تسيب
+       اللاعب مع الرسالة العامة لوحدها. */
+    try {
+      if (window.AndroidBridge && typeof window.AndroidBridge.getUpdateError === "function"){
+        var nativeErr = window.AndroidBridge.getUpdateError();
+        if (typeof nativeErr === "string" && nativeErr.trim()) errTxt += " — السبب: " + nativeErr.trim();
+      }
+    } catch(e){}
+    document.getElementById("updProgErrorTxt").textContent = errTxt;
+    /* سطر تشخيص صغير قابل للنسخ تحت الرسالة: السبب المحدد لفشل
+       المحاولة دي — سكرين شوت من الشاشة دي كفاية للتشخيص. تشخيص فاضي
+       بيخفي السطر، فمفيش سبب قديم من محاولة سابقة بيضل عالق. */
+    var diagEl = document.getElementById("updProgDiag");
+    if (diagEl){
+      if (typeof diag === "string" && diag.trim()){
+        diagEl.textContent = diag.trim();
+        diagEl.hidden = false;
+      } else {
+        diagEl.textContent = "";
+        diagEl.hidden = true;
+      }
+    }
+    document.getElementById("updProgError").hidden = false;
+  } catch(e){}
+}
+/* ابدأ محاولة تحميل واحدة: شاشة التقدم بتطلع الأول، وبعدين الجسر
+   بيتنادى مرة واحدة بالظبط (updDlBusy بيحرس الدخول المتكرر). نداء جسر
+   بيرمي استثناء بيتلقط هنا وبيقع على حالة الخطأ فوق. */
+function updStartDownload(info){
+  if (updDlBusy) return;
+  if (!info || !info.apk_url){
+    try { updShowProgress(info && info.version ? info : { version: "—", changelog: [] }); } catch(e){}
+    updShowProgressError("مش قادرين نبدأ تحميل التحديث دلوقتي — اتأكد من النت وجرّب تاني",
+      "diag: apk_url missing/empty in the fetched update info" + (info ? " (version " + info.version + ")" : " (no update info fetched)"));
+    return;
+  }
+  if (!(window.AndroidBridge && (typeof window.AndroidBridge.downloadAndInstall === "function" || typeof window.AndroidBridge.downloadAndInstallV2 === "function"))){
+    var opened2 = null;
+    try { opened2 = window.open(info.apk_url, "_blank"); } catch(e){
+      updShowProgressError("مش قادرين نبدأ تحميل التحديث دلوقتي — اتأكد من النت وجرّب تاني",
+        "diag: no native bridge; window.open threw — " + updErrMsg(e));
+      return;
+    }
+    if (!opened2){
+      try { location.assign(info.apk_url); } catch(e2){
+        updShowProgressError("مش قادرين نبدأ تحميل التحديث دلوقتي — اتأكد من النت وجرّب تاني",
+          "diag: no native bridge; window.open returned null; location.assign threw — " + updErrMsg(e2));
+      }
+    }
+    return;
+  }
+  updDlBusy = true;
+  try { updShowProgress(info); } catch(e){}
+  try {
+    /* لما الجسر يقدم نقطة الدخول اللي بتتحقق من SHA-256 و version.json
+       كان شايل apkSha256، التحميل بيبدأ منها عشان التطبيق يتحقق من
+       بصمة الـAPK قبل التثبيت. غير كده النداء العادي بيشتغل زي دايماً. */
+    if (info.apkSha256 && typeof window.AndroidBridge.downloadAndInstallV2 === "function"){
+      window.AndroidBridge.downloadAndInstallV2(info.apk_url, info.apkSha256);
+    } else {
+      window.AndroidBridge.downloadAndInstall(info.apk_url);   // التطبيق بيحمّل الـAPK بنفسه؛ التقدم بيتسأل على الشاشة اللي طلعت
+    }
+  } catch(e){
+    updShowProgressError("حصلت مشكلة واحنا بنبدأ تحميل التحديث — اتأكد من النت وجرّب تاني",
+      "diag: downloadAndInstall threw — " + updErrMsg(e));
+  }
+}
+/* «حاول تاني» على حالة الخطأ: اجيب version.json من جديد (المحفوظ ممكن
+   يكون قديم)، وبعدين ابدأ محاولة واحدة جديدة بيه. */
+function updRetryDownload(){
+  document.getElementById("updProgError").hidden = true;
+  document.getElementById("updProgStatus").textContent = "بنحاول تاني…";
+  updFetchInfo().then(function(info){
+    if (info && info.version > APP_VERSION){ updInfo = info; updStartDownload(info); return; }
+    if (updInfo && updInfo.apk_url){ updStartDownload(updInfo); return; }
+    updShowProgressError("لسه مش قادرين نوصل لملف التحديث — اتأكد من النت وجرّب تاني كمان شوية");
+  }).catch(function(){
+    updShowProgressError("لسه مش قادرين نوصل لملف التحديث — اتأكد من النت وجرّب تاني كمان شوية");
+  });
+}
+document.getElementById("updProgRetryBtn").addEventListener("click", function(){ updDlBusy = false; updRetryDownload(); });
+document.getElementById("updProgErrHomeBtn").addEventListener("click", function(){
+  updDlBusy = false;
+  updStopProgress();
+  document.getElementById("updProgressScreen").classList.remove("show");
+});
+document.getElementById("updProgHomeBtn").addEventListener("click", function(){
+  updDlBusy = false;
+  updStopProgress();
+  document.getElementById("updProgressScreen").classList.remove("show");
+  /* updPermPending بيضل متعلم قصداً: لو اللاعب ساب الشاشة دي وانت
+     التحديث متقطع بالإذن، رجوعه للتطبيق بيعرض التحديث تاني بدل ما يضيع. */
+});
+document.getElementById("updInstallBtn").addEventListener("click", function(){ updCallInstall(); });
+
+/* ================= الاستئناف التلقائي بعد إذن التثبيت =================
+   اللاعب اتبعت لإعدادات النظام عشان يسمح بالتثبيت (تقدم -2). لما يرجع
+   — الصفحة تبقى ظاهرة تاني، أو الجانب الأصلي ينادي
+   window.__shallahPermGranted() — كمّل من غير أي دوسة: لو شاشة التقدم
+   لسه طالعة في حالة الإذن، أعد محاولة التحميل هناك على طول؛ ولو اللاعب
+   كان قفل الشاشة، بيّن إشعار التحديث تاني. حراس: updPermPending
+   بتتعلم بس من حالة -2، فتجاهل «لاحقاً» العادي عمره ما يشغّل حاجة،
+   و updResumeTried بتسمح بمحاولة تلقائية واحدة بس لكل رجوع. */
+function updTryResumeAfterPerm(){
+  if (!updPermPending || updResumeTried) return;
+  var info = updInfo;
+  if (!info || !info.apk_url) return;
+  if (!(window.AndroidBridge && (typeof window.AndroidBridge.downloadAndInstall === "function" || typeof window.AndroidBridge.downloadAndInstallV2 === "function"))) return;
+  updResumeTried = true;
+  var screenUp = document.getElementById("updProgressScreen").classList.contains("show");
+  var permState = screenUp && !document.getElementById("updProgPerm").hidden;
+  if (permState){
+    updStartDownload(info);
+  } else if (!screenUp){
+    updShowNotice(info);
+  }
+}
+document.addEventListener("visibilitychange", function(){
+  if (document.hidden){ updResumeTried = false; return; }
+  updTryResumeAfterPerm();
+});
+window.__shallahPermGranted = function(){ updTryResumeAfterPerm(); };
+document.getElementById("updProgResumeBtn").addEventListener("click", function(){
+  updResumeTried = false;   // البديل اليدوي بياخد محاولته دايماً
+  updTryResumeAfterPerm();
+});
+
+/* ================= ترحيب «تم التحديث» =================
+   shallah_last_version بيفتكر البيلد اللي اللاعب شغّله آخر مرة. أول
+   تشغيل خالص: احفظ APP_VERSION في صمت ومتعرضش حاجة. رقم محفوظ أقدم من
+   APP_VERSION معناه التطبيق لسه متحدّث: اعرض الترحيب مرة واحدة —
+   الشعار، «تم التحديث بنجاح 🎉»، رقم الإصدار الجديد وسطور الجديد اللي
+   إشعار التحديث حفظها (أو سطر عام لو مفيش) — واحفظ الإصدار الحالي لما
+   «ابدأ» تتداس. */
+(function(){
+  var last = null;
+  try {
+    var rawV = localStorage.getItem("shallah_last_version");
+    if (rawV !== null && rawV !== "") last = parseInt(rawV, 10);
+  } catch(e){}
+  if (last === null || typeof last !== "number" || isNaN(last)){
+    try { localStorage.setItem("shallah_last_version", String(APP_VERSION)); } catch(e){}
+    return;
+  }
+  if (last >= APP_VERSION){
+    try { localStorage.setItem("shallah_last_version", String(APP_VERSION)); } catch(e){}
+    return;
+  }
+  var lines = [];
+  try {
+    var saved = JSON.parse(localStorage.getItem("shallah_last_changelog") || "null");
+    if (saved && saved.version === APP_VERSION && Array.isArray(saved.lines)){
+      saved.lines.forEach(function(x){ if (typeof x === "string" && x.trim()) lines.push(x); });
+    }
+  } catch(e){}
+  if (!lines.length) lines = ["تحسينات وإصلاحات جديدة في اللعبة"];
+  document.getElementById("updatedVer").textContent = "الإصدار الجديد: " + APP_VERSION;
+  var ul = document.getElementById("updatedList");
+  ul.innerHTML = "";
+  lines.forEach(function(line){
+    var li = document.createElement("li");
+    li.textContent = line;
+    ul.appendChild(li);
+  });
+  document.getElementById("updatedScreen").classList.add("show");
+})();
+document.getElementById("updatedStartBtn").addEventListener("click", function(){
+  try { localStorage.setItem("shallah_last_version", String(APP_VERSION)); } catch(e){}
+  document.getElementById("updatedScreen").classList.remove("show");
+});
+/* سطح تشخيص/اختبار صغير: رقم الإصدار، دالة الفحص، وآخر سبب تشخيصي. */
+window.__shallahUpdate = { version: APP_VERSION, check: updRunCheck, diag: function(){ return updLastDiag; } };
+/* === UPDATE SYSTEM END === */
 
 /* themes: build pickers + apply the saved (or default) theme on load */
 buildThemeGrids();
