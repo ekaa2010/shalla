@@ -1,1 +1,8 @@
-{"apkBytes":165174,"apkSha256":"acd6db4f88824fd637a242b8142acd1c599df7a2af21346b30bb7600e08136c4","apk_url":"https://ekaa2010.github.io/shalla/shallah.apk","changelog":["نظام التحديث داخل التطبيق","أونلاين 2/3/4 لاعبين","10 ثيمات ترابيزة و10 ستايلات كروت"],"notes":"أول إصدار مرقّم من شلّح: أونلاين كامل + ثيمات + تحديثات من جوه التطبيق","version":1}
+{
+  "version": 2,
+  "apk_url": "https://shallah.elshella.com/shallah.apk",
+  "apkBytes": 197942,
+  "apkSha256": "7fc14cd93ef36a0e2e75331ecd2a33b0d5bd0c7cd297c1496390eaf2c03fed2a",
+  "notes": "الحسابات والأصدقاء والليدربورد بقوا لايف، واللعبة انتقلت لبيتها الجديد shallah.elshella.com",
+  "changelog": "v2: حسابات اللاعبين + أصدقاء + سجل مباريات + ليدربورد موثوق، ونقل الاستضافة لكلاودفلير"
+}
